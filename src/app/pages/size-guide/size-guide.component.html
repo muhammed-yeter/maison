@@ -1,0 +1,25 @@
+@let p = page();
+<div class="container sg">
+  <header class="page-head">
+    <p reveal class="eyebrow">{{ p.eyebrow }}</p>
+    <h1 reveal>{{ p.title }}</h1>
+    <p reveal>{{ p.intro }}</p>
+  </header>
+  @for (t of tables(); track t.key) {
+    <section reveal [attr.aria-labelledby]="'sg-' + t.key">
+      <h2 [id]="'sg-' + t.key">{{ t.title }}</h2>
+      <app-size-table [table]="t" [caption]="t.caption || t.title" />
+      @if (t.caption) { <p class="muted note">{{ t.caption }}</p> }
+    </section>
+  }
+  @for (s of p.sections; track $index; let last = $last) {
+    <section reveal [attr.aria-labelledby]="'sg-s' + $index">
+      <h2 [id]="'sg-s' + $index">{{ s.heading }}</h2>
+      @for (b of s.body ?? []; track $index) { <p>{{ b }}</p> }
+      @if (s.list) { <ul class="how">@for (li of s.list; track $index) { <li>{{ li }}</li> }</ul> }
+      @if (last) { <p class="muted">Still unsure? <a routerLink="/contact" class="text-link">Ask us</a> and we'll help you choose.</p> }
+    </section>
+  } @empty {
+    <p class="muted">Still unsure? <a routerLink="/contact" class="text-link">Ask us</a> and we'll help you choose.</p>
+  }
+</div>

@@ -1,0 +1,4 @@
+.nf { display: grid; justify-items: center; gap: var(--space-4); text-align: center; min-height: 50vh; align-content: center; }
+.nf h1 { font-size: var(--fs-64); max-width: 16ch; }
+.nf p.muted { max-width: 44ch; }
+.nf__ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-top: var(--space-2); }

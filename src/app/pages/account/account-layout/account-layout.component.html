@@ -1,0 +1,13 @@
+<div class="container acct">
+  <nav class="side" reveal="fade" aria-label="Your account">
+    <ul>
+      @for (l of links; track l.path) {
+        <li><a class="u-line" [routerLink]="l.path" routerLinkActive="is-current" [routerLinkActiveOptions]="{ exact: l.exact }"
+               ariaCurrentWhenActive="page">{{ l.label }}</a></li>
+      }
+      <li><a class="u-line" routerLink="/wishlist">Wishlist</a></li>
+      <li><button type="button" class="side__out" (click)="signOut()"><app-icon name="log-out" />Sign out</button></li>
+    </ul>
+  </nav>
+  <div class="acct__body"><router-outlet /></div>
+</div>

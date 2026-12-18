@@ -1,0 +1,12 @@
+:host { display: block; margin-top: var(--space-6); max-width: var(--measure); }
+.rf { display: grid; gap: var(--space-4); }
+.rf__stars { border: 0; padding: 0; margin: 0; }
+.rf__star-row { display: flex; gap: var(--space-1); }
+.rf__star { min-width: var(--tap); min-height: var(--tap); font-size: 24px; line-height: 1; color: var(--c-line); background: none; border: 0; cursor: pointer; }
+.rf__star.is-on { color: var(--c-ink); }
+.rf__star:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+.rf__body { min-height: 120px; resize: vertical; }
+.rf__actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.rf__mine { display: grid; gap: var(--space-2); padding: var(--space-5); border: 1px solid var(--c-line); border-radius: var(--radius-md); }
+.rf__title { font-weight: 500; }
+.rf__note, .rf__status { font-size: var(--fs-14); }

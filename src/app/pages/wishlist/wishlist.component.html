@@ -1,0 +1,27 @@
+<div class="container">
+  <header class="page-head">
+    <h1 reveal>Wishlist</h1>
+    <p reveal>{{ items().length ? 'Pieces you saved. Pick a size to add one to your bag.' : 'Tap the heart on any piece to save it here.' }}</p>
+  </header>
+  <div class="wrap">
+    @if (!auth.isLoggedIn()) {
+      <p class="notice note" reveal>
+        <app-icon name="info" />
+        <span>Saved on this device only. <a routerLink="/auth/sign-in" [queryParams]="{ returnUrl: '/wishlist' }" class="text-link">Sign in</a>
+          or <a routerLink="/auth/sign-up" [queryParams]="{ returnUrl: '/wishlist' }" class="text-link">create an account</a> to keep it with your account.</span>
+      </p>
+    } @else if (items().length) {
+      <p class="muted note" reveal>Saved to your account, {{ auth.first_name() }}. It stays here when you sign out and back in on this device.</p>
+    }
+    @if (items().length) {
+      <div class="product-grid">@for (p of items(); track p.id) { <app-product-card [product]="p" /> }</div>
+    } @else {
+      <div class="empty" reveal>
+        <app-icon name="heart" />
+        <h2>Nothing saved yet</h2>
+        <p>Saved pieces stay here until you remove them.</p>
+        <a routerLink="/shop" class="btn">Browse the store</a>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,37 @@
+@let p = page();
+<div class="container info">
+  <nav class="side" reveal="fade" aria-label="Help and policies">
+    <ul>
+      <li><a class="u-line" routerLink="/about" [class.is-current]="pageKey() === 'about'">Our story</a></li>
+      @for (l of links; track l.path) { <li><a class="u-line" [routerLink]="l.path" [class.is-current]="'/' + pageKey() === l.path">{{ l.label }}</a></li> }
+      <li><a class="u-line" routerLink="/privacy" [class.is-current]="pageKey() === 'privacy'">Privacy policy</a></li>
+      <li><a class="u-line" routerLink="/terms" [class.is-current]="pageKey() === 'terms'">Terms of sale</a></li>
+    </ul>
+  </nav>
+  <article class="body">
+    <header class="page-head">
+      <p reveal class="eyebrow">{{ p.eyebrow }}</p>
+      <h1 reveal>{{ p.title }}</h1>
+      <p reveal>{{ p.intro }}</p>
+      @if (p.updated) { <p reveal class="muted updated">Last updated {{ p.updated }}</p> }
+    </header>
+    @if (p.accordion) {
+      <div class="faq">
+        @for (s of p.sections; track $index) {
+          <details class="acc" reveal>
+            <summary>{{ s.heading }}</summary>
+            <div>@for (b of s.body ?? []; track $index) { <p>{{ b }}</p> }</div>
+          </details>
+        }
+      </div>
+    } @else {
+      <div class="prose" reveal>
+        @for (s of p.sections; track $index) {
+          <h2>{{ s.heading }}</h2>
+          @for (b of s.body ?? []; track $index) { <p>{{ b }}</p> }
+          @if (s.list) { <ul>@for (li of s.list; track $index) { <li>{{ li }}</li> }</ul> }
+        }
+      </div>
+    }
+  </article>
+</div>

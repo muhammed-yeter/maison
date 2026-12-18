@@ -1,0 +1,19 @@
+.looks { list-style: none; padding: 0 0 var(--section); display: grid; gap: var(--space-4); }
+.look { position: relative; display: grid; align-items: end; min-height: 480px; overflow: hidden; color: var(--c-bg); background: var(--c-ink); }
+.look img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: transform var(--dur-slower) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .look:hover img { transform: scale(1.04); }
+  .look:hover .link::after { animation: line-sweep 640ms var(--ease-in-out); }
+}
+.look::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(12 12 12 / 0.82) 0%, rgb(12 12 12 / 0.4) 48%, rgb(12 12 12 / 0) 78%); }
+.look__copy { position: relative; z-index: 1; display: grid; gap: var(--space-2); justify-items: start; padding: var(--space-6) var(--space-5); }
+.look__copy .eyebrow { color: rgb(255 255 255 / 0.86); }
+.look__name { font: 400 var(--fs-48) / 1.05 var(--font-display); }
+.look__intro { max-width: 44ch; }
+@media (min-width: 900px) {
+  .looks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .looks__lead { grid-column: 1 / -1; }
+  .looks__lead .look { min-height: 600px; }
+  .looks__lead .look__name { font-size: var(--fs-64); }
+  .look__copy { padding: var(--space-7); }
+}

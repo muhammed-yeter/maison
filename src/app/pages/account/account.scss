@@ -1,0 +1,15 @@
+.panel { display: grid; gap: var(--space-4); align-content: start; padding: var(--space-5); border: 1px solid var(--c-line); }
+.panel__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.panel__head h2 { font-size: var(--fs-28); }
+.panel__link { font-size: var(--fs-14); }
+.grid { display: grid; gap: var(--space-4); }
+@media (min-width: 900px) { .grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.addr { font-style: normal; font-size: var(--fs-14); line-height: 1.6; }
+.status { display: inline-flex; align-items: center; gap: var(--space-2); font: 500 var(--fs-12) / 1 var(--font-body);
+  text-transform: uppercase; letter-spacing: var(--tracking-label); }
+.status::before { content: ""; width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--c-muted); }
+.status--processing::before, .status--shipped::before { background: var(--c-ink); }
+.status--cancelled { color: var(--c-accent); }
+.status--cancelled::before { background: var(--c-accent); }
+.status--delivered::before { background: var(--c-ok); }
+.form-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }

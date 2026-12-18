@@ -1,0 +1,74 @@
+<div class="container">
+  <header class="page-head">
+    <h1 reveal>Your bag</h1>
+    @if (!basketService.isEmpty()) { <p reveal>{{ basketService.count() }} {{ basketService.count() === 1 ? 'item' : 'items' }}</p> }
+  </header>
+
+  @if (basketService.status() === 'loading') {
+    <p class="cart-state" role="status">Loading your bag…</p>
+  } @else if (basketService.status() === 'error') {
+    <div class="empty" role="alert">
+      <h2>We couldn't load your bag</h2>
+      <p>Check your connection and try again.</p>
+      <button type="button" class="btn" (click)="basketService.reload()">Try again</button>
+    </div>
+  } @else if (basketService.isEmpty()) {
+    <div class="empty" reveal>
+      <app-icon name="bag" />
+      <h2>Your bag is empty</h2>
+      <p>Pieces you add will wait here while you browse.</p>
+      <a routerLink="/shop" class="btn">Start shopping</a>
+    </div>
+    <section class="section" aria-labelledby="sugg-title">
+      <div class="section-head" reveal><h2 id="sugg-title">Most loved</h2></div>
+      <div class="product-grid">@for (p of suggestions; track p.id) { <app-product-card [product]="p" /> }</div>
+    </section>
+  } @else {
+    <div class="bag">
+      <ul class="lines" aria-label="Items in your bag">
+        @for (line of basketService.items(); track $index) {
+          <li class="line" reveal>
+            <a class="media line__img" [routerLink]="['/product', line.product_id]" [queryParams]="{ colour: line.colour === line.product.colour.name ? null : line.colour }" tabindex="-1" aria-hidden="true">
+              <img imgLoad [fitToBox]="line.image.fit_to_box" [src]="line.image.src" alt="" width="120" height="160" loading="lazy" />
+            </a>
+            <div class="line__info">
+              <div class="line__top">
+                <h2 class="line__name"><a [routerLink]="['/product', line.product_id]" [queryParams]="{ colour: line.colour === line.product.colour.name ? null : line.colour }">{{ line.product.name }}</a></h2>
+                <p class="price" [class.price--sale]="line.base_price > line.unit_price">{{ line.line_total | money }} @if (line.base_price > line.unit_price) { <s><span class="visually-hidden">Was </span>{{ line.base_price * line.quantity | money }}</s> }</p>
+              </div>
+              <app-line-options [line]="line" />
+              @if (!line.available) { <p class="line__warn" role="status">This colour and size has sold out. Choose another or remove it.</p> }
+              @if (line.quantity > 1) { <p class="muted">{{ line.unit_price | money }} each</p> }
+              <div class="line__actions">
+                <app-qty-stepper [value]="line.quantity" [label]="line.product.name + ', ' + line.colour + ', size ' + line.size"
+                                 (changed)="basketService.setQuantity(line.key, $event)" />
+                <button type="button" class="text-link" (click)="saveForLater(line)">Save for later</button>
+                <button type="button" class="text-link" (click)="remove(line)"
+                        [attr.aria-label]="'Remove ' + line.product.name + ', ' + line.colour + ', size ' + line.size">Remove</button>
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+
+      <aside class="summary" reveal aria-labelledby="sum-title">
+        <h2 id="sum-title" class="eyebrow">Order summary</h2>
+        <dl>
+          <div><dt>Subtotal</dt><dd>{{ basketService.subtotal() | money }}</dd></div>
+          <div><dt>Standard delivery</dt><dd>{{ basketService.freeShippingGap() ? (store().shipping.standard | money) : 'Free' }}</dd></div>
+          <div class="summary__total"><dt>Estimated total</dt><dd>{{ basketService.subtotal() + (basketService.freeShippingGap() ? store().shipping.standard : 0) | money }}</dd></div>
+        </dl>
+        @if (basketService.freeShippingGap()) { <p class="muted summary__note">Add {{ basketService.freeShippingGap() | money }} more for free standard delivery.</p> }
+        @if (basketService.unavailable().length) {
+          <p class="notice notice--error summary__note" role="status">Change or remove the sold-out {{ basketService.unavailable().length === 1 ? 'item' : 'items' }} to check out.</p>
+        }
+        <a routerLink="/checkout" class="btn btn--lg btn--block"><app-icon name="lock" />Go to checkout</a>
+        <a routerLink="/shop" class="btn btn--secondary btn--block">Continue shopping<app-icon name="arrow" /></a>
+        <ul class="summary__perks">
+          <li><app-icon name="return" />{{ store().returns_days }}-day returns</li>
+          <li><app-icon name="lock" />Secure checkout</li>
+        </ul>
+      </aside>
+    </div>
+  }
+</div>

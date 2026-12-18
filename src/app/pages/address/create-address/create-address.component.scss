@@ -1,0 +1,4 @@
+.back { display: inline-flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); }
+.back app-icon { --icon-size: 16px; }
+.form { max-width: 720px; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }

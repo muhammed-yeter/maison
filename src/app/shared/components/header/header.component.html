@@ -1,0 +1,120 @@
+<header class="hdr">
+  <div class="hdr__bar container">
+    <div class="hdr__start">
+      <button type="button" class="icon-btn hdr__mobile" (click)="menuOpen.set(true)" aria-label="Open menu"><app-icon name="menu" /></button>
+      <button type="button" class="icon-btn hdr__mobile" (click)="search.open.set(true)" aria-label="Search"><app-icon name="search" /></button>
+      <button type="button" class="hdr__search" (click)="search.open.set(true)" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <app-icon name="search" /><span>Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </div>
+
+    <a routerLink="/" class="hdr__logo brand-name" [attr.aria-label]="store().store_name + ' home'">{{ store().store_name }}</a>
+
+    <div class="hdr__end">
+      <a routerLink="/account" class="icon-btn hdr__desktop" [class.is-current]="url().startsWith('/account')"
+         [attr.aria-label]="auth.isLoggedIn() ? 'Your account, ' + auth.first_name() : 'Sign in'"
+         [title]="auth.isLoggedIn() ? 'Your account' : 'Sign in'">
+        <app-icon name="user" />
+        @if (auth.isLoggedIn()) { <span class="dot" aria-hidden="true"></span> }
+      </a>
+      <app-inbox-menu />
+      <a routerLink="/wishlist" class="icon-btn" [attr.aria-label]="'Wishlist, ' + wishlist.count() + ' saved'">
+        <app-icon name="heart" />
+        @if (wishlist.count()) { <span class="count" aria-hidden="true">{{ wishlist.count() }}</span> }
+      </a>
+      <button type="button" class="icon-btn" (click)="basketService.drawerOpen.set(true)" [attr.aria-label]="'Bag, ' + basketService.count() + ' items'">
+        <app-icon name="bag" />
+        @if (basketService.count()) { <span class="count" aria-hidden="true">{{ basketService.count() }}</span> }
+      </button>
+    </div>
+  </div>
+
+  <nav class="hdr__nav" aria-label="Main" #mainNav>
+    <ul class="hdr__menu container">
+      @for (group of nav(); track group.label) {
+        @let current = isGroupCurrent(group);
+        @if (group.panel) {
+          @let open = openGroup() === group.label;
+          <li class="hdr__item" [class.hdr__item--menu]="group.panel === 'menu'"
+              (pointerenter)="hoverOpen(group)" (pointerleave)="hoverClose()" (focusout)="onFocusOut($event, group)">
+            <button type="button" class="hdr__link hdr__trigger u-line" [class.is-current]="current" [class.is-open]="open"
+                    [attr.data-group]="group.label" [attr.aria-expanded]="open" [attr.aria-controls]="panelId(group)" (click)="toggle(group, $event)">
+              {{ group.label }}<app-icon name="chevron-down" />
+            </button>
+            <div class="panel" [class.panel--mega]="group.panel === 'mega'" [class.panel--menu]="group.panel === 'menu'"
+                 [class.is-open]="open" [id]="panelId(group)">
+              <div [class.container]="group.panel === 'mega'" class="panel__inner">
+                @for (col of group.columns; track col.title) {
+                  <div class="panel__col">
+                    @if (group.panel === 'mega') { <p class="eyebrow panel__title">{{ col.title }}</p> }
+                    <ul class="panel__links" [attr.aria-label]="col.title">
+                      @for (link of col.links; track link.label) {
+                        @let here = isCurrent(link.path, link.query);
+                        <li><a class="u-line panel__link" [routerLink]="link.path" [queryParams]="link.query" [class.is-current]="here"
+                               [class.hdr__sale]="link.label === 'Sale'" [attr.aria-current]="here ? 'page' : null">{{ link.label }}</a></li>
+                      }
+                    </ul>
+                  </div>
+                }
+                @if (group.panel === 'mega') {
+                  @let f = feature(group);
+                  @if (f) {
+                    <a class="panel__feature" [routerLink]="['/collections', f.id]">
+                      <span class="media panel__media"><img [fitToBox]="f.hero.fit_to_box" [src]="f.hero.src" alt="" [width]="f.hero.width" [height]="f.hero.height" loading="lazy" decoding="async" /></span>
+                      <span class="eyebrow">{{ f.kicker }}</span>
+                      <span class="panel__feature-name">{{ f.name }}</span>
+                    </a>
+                  }
+                }
+              </div>
+            </div>
+          </li>
+        } @else {
+          <li class="hdr__item">
+            <a class="hdr__link u-line" [routerLink]="group.path" [class.is-current]="current" [attr.aria-current]="current ? 'page' : null">{{ group.label }}</a>
+          </li>
+        }
+      }
+    </ul>
+  </nav>
+</header>
+
+<app-sheet label="Menu" side="left" [open]="menuOpen()" (closed)="menuOpen.set(false)">
+  <nav aria-label="Mobile">
+    <ul class="mnav">
+      <li><a routerLink="/" [class.is-current]="url() === '/'" [attr.aria-current]="url() === '/' ? 'page' : null">Home</a></li>
+      @for (group of nav(); track group.label) {
+        @let current = isGroupCurrent(group);
+        @if (group.columns) {
+          <li>
+            <details class="macc" [open]="current">
+              <summary [class.is-current]="current">{{ group.label }}<app-icon name="plus" class="macc__icon" /></summary>
+              <ul class="macc__list">
+                @for (col of group.columns; track col.title) {
+                  @for (link of col.links; track link.label) {
+                    @let here = isCurrent(link.path, link.query);
+                    <li><a [routerLink]="link.path" [queryParams]="link.query" [class.is-current]="here" [class.hdr__sale]="link.label === 'Sale'"
+                           [attr.aria-current]="here ? 'page' : null">{{ link.label }}</a></li>
+                  }
+                }
+              </ul>
+            </details>
+          </li>
+        } @else {
+          <li><a [routerLink]="group.path" [class.is-current]="current" [attr.aria-current]="current ? 'page' : null">{{ group.label }}</a></li>
+        }
+      }
+    </ul>
+    <ul class="mnav mnav--small">
+      @if (auth.isLoggedIn()) {
+        <li><a routerLink="/account">Your account</a></li>
+        <li><a routerLink="/account/orders">Orders</a></li>
+        <li><a routerLink="/account/inbox">Inbox @if (inbox.unread()) { ({{ inbox.unread() }} unread) }</a></li>
+      } @else {
+        <li><a routerLink="/auth/sign-in">Sign in</a></li>
+        <li><a routerLink="/auth/sign-up">Create an account</a></li>
+      }
+      <li><a routerLink="/wishlist">Wishlist @if (wishlist.count()) { ({{ wishlist.count() }}) }</a></li>
+    </ul>
+  </nav>
+</app-sheet>

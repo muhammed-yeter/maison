@@ -1,0 +1,26 @@
+<header class="page-head head">
+  <div>
+    <h1 reveal>Addresses</h1>
+    <p reveal>Your default address fills in at checkout. You can still pick another there.</p>
+  </div>
+  <a routerLink="/account/addresses/new" class="btn" reveal><app-icon name="plus" />Add an address</a>
+</header>
+
+@if (book.loading() && !book.addresses().length) {
+  <app-loading label="Loading addresses" />
+} @else if (book.error() && !book.addresses().length) {
+  <p class="notice notice--error" role="alert">{{ book.error() }}</p>
+} @else if (book.addresses().length) {
+  <ul class="cards">
+    @for (a of book.addresses(); track a.id) {
+      <li reveal><app-address-card [address]="a" [busy]="busy()" (remove)="remove($event)" (makeDefault)="makeDefault($event)" /></li>
+    }
+  </ul>
+} @else {
+  <div class="empty" reveal>
+    <app-icon name="pin" />
+    <h2>No saved addresses</h2>
+    <p>Add one now, or tick “Save this address” the next time you check out.</p>
+    <a routerLink="/account/addresses/new" class="btn">Add an address</a>
+  </div>
+}

@@ -1,0 +1,61 @@
+<div class="container">
+  <header class="page-head">
+    <p class="eyebrow" reveal>Account</p>
+    <h1 reveal>Create an account</h1>
+  </header>
+
+  <div class="auth">
+    <section class="auth__panel" reveal aria-label="Create an account">
+      @if (error()) { <p class="notice notice--error" role="alert">{{ error() }}</p> }
+      <form class="form-grid form-grid--2" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="field">
+          <label for="su-first">First name</label>
+          <input id="su-first" class="input" autocomplete="given-name" formControlName="first_name"
+                 [attr.aria-invalid]="show('first_name')" [attr.aria-describedby]="show('first_name') ? 'su-first-err' : null" />
+          @if (show('first_name')) { <p class="field__error" id="su-first-err">Enter your first name.</p> }
+        </div>
+        <div class="field">
+          <label for="su-last">Last name</label>
+          <input id="su-last" class="input" autocomplete="family-name" formControlName="last_name"
+                 [attr.aria-invalid]="show('last_name')" [attr.aria-describedby]="show('last_name') ? 'su-last-err' : null" />
+          @if (show('last_name')) { <p class="field__error" id="su-last-err">Enter your last name.</p> }
+        </div>
+        <div class="field span-2">
+          <label for="su-email">Email</label>
+          <input id="su-email" type="email" class="input" autocomplete="email" formControlName="email"
+                 [attr.aria-invalid]="show('email')" [attr.aria-describedby]="show('email') ? 'su-email-err' : null" />
+          @if (show('email')) { <p class="field__error" id="su-email-err">Enter an email address like name&#64;example.com.</p> }
+        </div>
+        <div class="field span-2">
+          <label for="su-pass">Password</label>
+          <div class="pw">
+            <input id="su-pass" class="input" autocomplete="new-password" formControlName="password" [type]="reveal() ? 'text' : 'password'"
+                   [attr.aria-invalid]="show('password')" aria-describedby="su-pass-help" />
+            <button type="button" class="pw__toggle" (click)="reveal.set(!reveal())" [attr.aria-pressed]="reveal()"
+                    aria-controls="su-pass">{{ reveal() ? 'Hide' : 'Show' }}<span class="visually-hidden"> password</span></button>
+          </div>
+          <p [class]="show('password') ? 'field__error' : 'field__hint'" id="su-pass-help">At least 8 characters.</p>
+        </div>
+        <label class="check span-2">
+          <input type="checkbox" formControlName="newsletter" />
+          <span>Email me when a new collection lands</span>
+        </label>
+        <div class="span-2">
+          <button type="submit" class="btn btn--lg btn--block" [disabled]="busy()" [attr.aria-busy]="busy()">{{ busy() ? 'Creating your account…' : 'Create account' }}</button>
+        </div>
+      </form>
+      <p class="auth__switch">Already have an account? <a routerLink="/auth/sign-in" [queryParams]="{ returnUrl: returnUrl() }" class="text-link">Sign in</a></p>
+      <p class="auth__note">Orders you placed as a guest with the same email move into your new account.</p>
+    </section>
+
+    <aside class="auth__aside" reveal>
+      <p class="script">Maison</p>
+      <h2>Why join</h2>
+      <ul>
+        <li><app-icon name="clock" />Follow every order from your account</li>
+        <li><app-icon name="pin" />Check out faster with saved addresses</li>
+        <li><app-icon name="ruler" />Your sizes, picked for you on every product</li>
+      </ul>
+    </aside>
+  </div>
+</div>

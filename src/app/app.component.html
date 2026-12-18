@@ -1,0 +1,9 @@
+<a class="skip-link" href="#main" (click)="$event.preventDefault(); main.focus()">Skip to content</a>
+<app-header />
+<main id="main" #main tabindex="-1">
+  <router-outlet />
+</main>
+<app-footer />
+<app-basket-drawer />
+<app-search-modal />
+<app-toasts />

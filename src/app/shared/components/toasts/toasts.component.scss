@@ -1,0 +1,10 @@
+.toasts { margin: 0; border: 0; padding: 0; background: transparent; overflow: visible; width: auto; height: auto; inset: auto; }
+.toasts { position: fixed; z-index: 50; left: var(--gutter); right: var(--gutter); bottom: var(--space-4); display: grid; gap: var(--space-2); justify-items: center; pointer-events: none; }
+.toast { pointer-events: auto; display: flex; align-items: center; gap: var(--space-3); width: min(100%, 480px);
+  padding: var(--space-2) var(--space-4); background: var(--c-ink); color: var(--c-bg); font-size: var(--fs-14);
+  animation: up var(--dur) var(--ease); }
+.toast app-icon { --icon-size: var(--icon); }
+.toast p { flex: 1; padding-block: var(--space-2); }
+.toast .link { color: var(--c-bg); background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.toast--error { background: var(--c-accent); }
+@keyframes up { from { transform: translateY(var(--space-4)); opacity: 0; } }

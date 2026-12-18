@@ -1,0 +1,83 @@
+<header class="page-head">
+  <h1 reveal>Inbox</h1>
+  <p reveal>Answers to your messages, updates on your orders and new collections.</p>
+</header>
+
+<div class="bar" reveal>
+  <div class="tabs" role="tablist" aria-label="Show">
+    @for (t of tabs; track t.id) {
+      <button type="button" class="chip" role="tab" [attr.aria-selected]="t.id === tab()" [class.is-active]="t.id === tab()"
+              (click)="go(t.id)">{{ t.label }}</button>
+    }
+  </div>
+  <div class="bar__end">
+    <label class="check"><input type="checkbox" [checked]="unreadOnly()" (change)="unreadOnly.set(!unreadOnly())" /> Unread only</label>
+    <button type="button" class="link" (click)="readAll()" [disabled]="!inbox.unread()">Mark all as read</button>
+  </div>
+</div>
+
+@if (tab() === 'messages') {
+  <section class="convos" aria-labelledby="convos-title">
+    <div class="section-row">
+      <h2 id="convos-title" class="eyebrow">Your conversations</h2>
+      <a routerLink="/contact" class="link">Write to us</a>
+    </div>
+    @if (convosLoading()) {
+      <app-loading label="Loading your messages" />
+    } @else if (convosError()) {
+      <p class="notice notice--error" role="alert">{{ convosError() }}</p>
+    } @else if (convos().length) {
+      <ul class="list">
+        @for (c of convos(); track c.id) {
+          <li>
+            <a class="convo" [routerLink]="['/account/inbox/messages', c.id]">
+              <span class="convo__top">
+                <strong>{{ c.subject }}</strong>
+                <span [class]="'status status--' + c.status">{{ statusLabel[c.status] }}</span>
+              </span>
+              <span class="muted">
+                {{ c.reply_count }} {{ c.reply_count === 1 ? 'reply' : 'replies' }} · last message {{ c.last_message_at | date: 'd MMM y, HH:mm' }}
+                @if (c.last_from_staff) { · from us }
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="muted">You haven't written to us from this account yet.</p>
+    }
+  </section>
+  <h2 class="eyebrow notes-title">Replies</h2>
+}
+
+@if (loading()) {
+  <app-loading label="Loading your inbox" />
+} @else if (error()) {
+  <p class="notice notice--error" role="alert">{{ error() }} <button type="button" class="text-link" (click)="load()">Try again</button></p>
+} @else if (items().length) {
+  <ul class="list">
+    @for (n of items(); track n.id) {
+      <li class="note" [class.is-unread]="!n.is_read">
+        <span class="note__icon" aria-hidden="true"><app-icon [name]="icon[n.type]" /></span>
+        <a class="note__main" [routerLink]="n.link" (click)="open(n)">
+          <span class="note__title">@if (!n.is_read) { <span class="visually-hidden">Unread: </span> }{{ n.title }}</span>
+          @if (n.body) { <span class="note__body">{{ n.body }}</span> }
+          <span class="note__date muted">{{ n.created_at | date: 'd MMM y, HH:mm' }}</span>
+        </a>
+        <span class="note__actions">
+          <button type="button" class="link" (click)="toggle(n)">{{ n.is_read ? 'Mark as unread' : 'Mark as read' }}</button>
+          <button type="button" class="icon-btn" (click)="remove(n)" [attr.aria-label]="'Delete ' + n.title"><app-icon name="trash" /></button>
+        </span>
+      </li>
+    }
+  </ul>
+  @if (items().length < total()) {
+    <p class="more"><button type="button" class="btn btn--secondary" (click)="more()" [disabled]="loadingMore()">{{ loadingMore() ? 'Loading…' : 'Show more' }}</button></p>
+  }
+} @else {
+  <div class="empty" reveal>
+    <app-icon name="bell" />
+    <h2>{{ unreadOnly() ? 'Nothing unread' : 'Nothing here yet' }}</h2>
+    <p>{{ emptyText() }}</p>
+  </div>
+}

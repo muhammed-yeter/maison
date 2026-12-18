@@ -1,0 +1,22 @@
+@let a = address();
+<article class="card" [class.card--default]="a.is_default" [attr.aria-label]="a.label">
+  <header class="card__head">
+    <h3>{{ a.label }}</h3>
+    @if (a.is_default) { <span class="badge">Default</span> }
+  </header>
+  <address>{{ a.first_name }} {{ a.last_name }}<br />{{ a.address }}<br />{{ a.city }} {{ a.postcode }}<br />{{ a.country }}
+    @if (a.phone) { <br />{{ a.phone }} }</address>
+  @if (confirming()) {
+    <div class="card__confirm" role="group" aria-label="Confirm delete">
+      <p>Delete this address?</p>
+      <button type="button" class="btn btn--sm" (click)="remove.emit(a.id)" [disabled]="busy()">Delete</button>
+      <button type="button" class="btn btn--secondary btn--sm" (click)="confirming.set(false)">Keep</button>
+    </div>
+  } @else {
+    <div class="card__actions">
+      <a [routerLink]="['/account/addresses', a.id]" class="text-link" [attr.aria-label]="'Edit ' + a.label">Edit</a>
+      @if (!a.is_default) { <button type="button" class="text-link" (click)="makeDefault.emit(a.id)" [disabled]="busy()">Make default</button> }
+      <button type="button" class="text-link" (click)="confirming.set(true)" [attr.aria-label]="'Delete ' + a.label">Delete</button>
+    </div>
+  }
+</article>

@@ -1,0 +1,62 @@
+<div class="container contact">
+  <header class="page-head">
+    <p reveal class="eyebrow">Help</p>
+    <h1 reveal>Contact us</h1>
+    <p reveal>We reply within one working day. For quick answers, try the <a routerLink="/faq" class="text-link">FAQ</a>.</p>
+  </header>
+  <div class="grid">
+    @if (sent(); as s) {
+      <div class="sent" role="status">
+        <p class="notice notice--ok">Thanks, {{ form.controls.name.value }}. Your message is with us and we reply within one working day.</p>
+        @if (s.in_inbox) {
+          <p>Our answer will appear in your inbox, and you can reply to it there.</p>
+          <p class="sent__actions">
+            <a class="btn" [routerLink]="['/account/inbox/messages', s.id]">View your message</a>
+            <button type="button" class="btn btn--secondary" (click)="again()">Send another message</button>
+          </p>
+        } @else {
+          <p>We'll answer by email at {{ form.controls.email.value }}. Sign in before you write next time and our answers will also appear in your inbox.</p>
+          <p class="sent__actions"><button type="button" class="btn btn--secondary" (click)="again()">Send another message</button></p>
+        }
+      </div>
+    } @else {
+      <form class="form-grid form-grid--2" reveal [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        @if (error()) { <p class="notice notice--error span-2" role="alert">{{ error() }}</p> }
+        <div class="field">
+          <label for="c-name">Name</label>
+          <input id="c-name" class="input" autocomplete="name" maxlength="120" formControlName="name" [attr.aria-invalid]="bad('name')" [attr.aria-describedby]="bad('name') ? 'c-name-err' : null" />
+          @if (bad('name')) { <p class="field__error" id="c-name-err">Enter your name.</p> }
+        </div>
+        <div class="field">
+          <label for="c-email">Email</label>
+          <input id="c-email" type="email" class="input" autocomplete="email" maxlength="254" formControlName="email" [readonly]="auth.isLoggedIn()"
+                 [attr.aria-invalid]="bad('email')" [attr.aria-describedby]="auth.isLoggedIn() ? 'c-email-hint' : bad('email') ? 'c-email-err' : null" />
+          @if (auth.isLoggedIn()) { <p class="field__hint" id="c-email-hint">Your account email. Our answer appears in your inbox.</p> }
+          @if (bad('email')) { <p class="field__error" id="c-email-err">Enter an email address like name&#64;example.com.</p> }
+        </div>
+        <div class="field">
+          <label for="c-topic">Topic</label>
+          <select id="c-topic" class="select" formControlName="topic">
+            @for (t of topics; track t) { <option [value]="t">{{ t }}</option> }
+          </select>
+        </div>
+        <div class="field">
+          <label for="c-subject">Subject <span class="muted">(optional)</span></label>
+          <input id="c-subject" class="input" maxlength="120" formControlName="subject" placeholder="For example, an order number" />
+        </div>
+        <div class="field span-2">
+          <label for="c-msg">Message</label>
+          <textarea id="c-msg" class="textarea" maxlength="4000" formControlName="message" [attr.aria-invalid]="bad('message')" [attr.aria-describedby]="bad('message') ? 'c-msg-err' : null"></textarea>
+          @if (bad('message')) { <p class="field__error" id="c-msg-err">Write a message of at least 10 characters.</p> }
+        </div>
+        <div class="span-2"><button type="submit" class="btn" [disabled]="sending()">{{ sending() ? 'Sending…' : 'Send message' }}</button></div>
+      </form>
+    }
+    <aside class="aside" reveal>
+      <h2 class="eyebrow">Other ways to reach us</h2>
+      <p>Email {{ site.support_email }}</p>
+      <p class="muted">Monday to Friday, 9:00 to 18:00.</p>
+      @if (auth.isLoggedIn()) { <p><a class="text-link" routerLink="/account/inbox" [queryParams]="{ tab: 'messages' }">Your messages</a></p> }
+    </aside>
+  </div>
+</div>

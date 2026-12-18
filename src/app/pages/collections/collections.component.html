@@ -1,0 +1,23 @@
+<div class="container">
+  <header class="page-head">
+    <p class="eyebrow" reveal>Lookbook</p>
+    <h1 reveal>Collections</h1>
+    <p reveal>Our season's collection and the edits built around it. Each one is a complete wardrobe of pieces that work together.</p>
+  </header>
+  <ul class="looks">
+    @for (c of collections; track c.id; let first = $first) {
+      <li reveal [class.looks__lead]="first">
+        <a [routerLink]="['/collections', c.id]" class="look">
+          <img [fitToBox]="c.hero.fit_to_box" [src]="c.hero.src" [alt]="c.hero.alt" [width]="c.hero.width" [height]="c.hero.height"
+               [attr.loading]="first ? 'eager' : 'lazy'" decoding="async" />
+          <span class="look__copy">
+            <span class="eyebrow">{{ c.kicker }}</span>
+            <span class="look__name">{{ c.name }}</span>
+            <span class="look__intro">{{ c.intro }}</span>
+            <span class="link">Explore</span>
+          </span>
+        </a>
+      </li>
+    }
+  </ul>
+</div>

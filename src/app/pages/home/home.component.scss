@@ -1,0 +1,259 @@
+.hero {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: min(88svh, 760px);
+  color: var(--c-bg);
+  overflow: hidden;
+  background: var(--c-ink);
+}
+
+.hero__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 58% 30%;
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgb(12 12 12 / 0.82) 0%, rgb(12 12 12 / 0.5) 42%, rgb(12 12 12 / 0) 72%);
+}
+
+.hero__copy {
+  position: relative;
+  z-index: 1;
+  padding-block: var(--space-8) var(--space-7);
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}
+
+.hero__eyebrow {
+  color: rgb(255 255 255 / 0.86);
+}
+
+.hero h1 {
+  font-size: var(--fs-88);
+  max-width: 12ch;
+}
+
+.hero__sig {
+  display: block;
+  font-size: 0.5em;
+  margin-top: var(--space-2);
+  color: rgb(255 255 255 / 0.92);
+}
+
+.hero__lede {
+  font-size: var(--fs-18);
+  max-width: 40ch;
+}
+
+.hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 599.98px) {
+  .hero__ctas {
+    width: 100%;
+  }
+
+  .hero__ctas .btn {
+    flex: 1 1 100%;
+  }
+}
+
+@media (min-width: 900px) {
+  .hero::after {
+    background:
+      linear-gradient(to right, rgb(12 12 12 / 0.72) 0%, rgb(12 12 12 / 0.38) 38%, rgb(12 12 12 / 0) 62%),
+      linear-gradient(to top, rgb(12 12 12 / 0.55) 0%, rgb(12 12 12 / 0) 45%);
+  }
+
+  .hero__copy {
+    padding-block: var(--space-9);
+  }
+}
+
+.perks {
+  border-bottom: 1px solid var(--c-line);
+}
+
+.perks ul {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-4);
+}
+
+.perks li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font: 500 var(--fs-13) / 1.4 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+}
+
+.perks app-icon {
+  --icon-size: var(--icon);
+}
+
+@media (min-width: 600px) {
+  .perks ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.cats {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-3);
+}
+
+@media (min-width: 600px) {
+  .cats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-4);
+  }
+}
+
+@media (min-width: 1200px) {
+  .cats {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.cat {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.cat__img {
+  aspect-ratio: 3 / 4;
+}
+
+.cat__name {
+  font: 500 var(--fs-13) / 1.3 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+}
+
+.feature__frame {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: 560px;
+  color: var(--c-bg);
+  overflow: hidden;
+  background: var(--c-ink);
+}
+
+.feature__frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+
+.feature__frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(12 12 12 / 0.8) 0%, rgb(12 12 12 / 0.4) 45%, rgb(12 12 12 / 0) 75%);
+}
+
+.feature__copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding-block: var(--space-7);
+}
+
+.feature__copy .eyebrow {
+  color: rgb(255 255 255 / 0.86);
+}
+
+.feature__copy h2 {
+  font-size: var(--fs-64);
+}
+
+.feature__copy p {
+  max-width: 44ch;
+}
+
+.feature__copy .btn {
+  margin-top: var(--space-2);
+}
+
+@media (min-width: 900px) {
+  .feature__frame {
+    min-height: 640px;
+  }
+}
+
+.hl {
+  color: var(--c-accent);
+}
+
+.edits {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-6) var(--space-4);
+}
+
+@media (min-width: 600px) {
+  .edits {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.edit {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.edit__img {
+  aspect-ratio: 4 / 5;
+  margin-bottom: var(--space-2);
+}
+
+.edit__name {
+  font: 400 var(--fs-28) / 1.1 var(--font-display);
+}
+
+.note {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.note__sig {
+  font-size: var(--fs-48);
+}
+
+.note h2 {
+  font-size: var(--fs-48);
+}
+
+.note p {
+  max-width: 48ch;
+}

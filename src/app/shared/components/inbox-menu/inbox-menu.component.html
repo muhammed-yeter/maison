@@ -1,0 +1,46 @@
+@if (auth.isLoggedIn()) {
+  <button #trigger type="button" class="icon-btn" [class.is-current]="open()" (click)="toggle()"
+          aria-haspopup="true" [attr.aria-expanded]="open()" aria-controls="inbox-panel"
+          [attr.aria-label]="'Inbox, ' + inbox.unread() + ' unread'" title="Inbox">
+    <app-icon name="bell" />
+    @if (inbox.unread()) { <span class="count" aria-hidden="true">{{ inbox.unread() > 99 ? '99+' : inbox.unread() }}</span> }
+  </button>
+  @if (open()) {
+    <div class="panel" id="inbox-panel" role="region" aria-label="Inbox">
+      <div class="panel__head">
+        <p class="eyebrow">Inbox</p>
+        @if (inbox.unread()) { <button type="button" class="link" (click)="readAll()">Mark all as read</button> }
+      </div>
+      @switch (inbox.latestStatus()) {
+        @case ('loading') { <p class="panel__note muted">Loading…</p> }
+        @case ('error') { <p class="panel__note">We couldn't load your inbox. <button type="button" class="text-link" (click)="inbox.loadLatest()">Try again</button></p> }
+        @default {
+          @if (inbox.latest().length) {
+            <ul class="items">
+              @for (n of inbox.latest(); track n.id) {
+                <li class="item" [class.is-unread]="!n.is_read">
+                  <span class="item__icon" aria-hidden="true"><app-icon [name]="icon[n.type]" /></span>
+                  <a class="item__main" [routerLink]="n.link" (click)="openItem(n)">
+                    <span class="item__title">@if (!n.is_read) { <span class="visually-hidden">Unread: </span> }{{ n.title }}</span>
+                    @if (n.body) { <span class="item__body">{{ n.body }}</span> }
+                    <span class="item__date">{{ n.created_at | date: 'd MMM, HH:mm' }}</span>
+                  </a>
+                  <button type="button" class="item__read" (click)="toggleRead(n)"
+                          [attr.aria-label]="n.is_read ? 'Mark ' + n.title + ' as unread' : 'Mark ' + n.title + ' as read'"
+                          [title]="n.is_read ? 'Mark as unread' : 'Mark as read'"><span class="item__dot"></span></button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="panel__note muted">Nothing yet. Replies to your messages, order updates and new collections show here.</p>
+          }
+        }
+      }
+      <a routerLink="/account/inbox" class="btn btn--sm btn--block" (click)="close()">Open inbox</a>
+    </div>
+  }
+} @else {
+  <a routerLink="/auth/sign-in" [queryParams]="{ returnUrl: '/account/inbox' }" class="icon-btn" aria-label="Inbox, sign in to see it" title="Inbox">
+    <app-icon name="bell" />
+  </a>
+}

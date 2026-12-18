@@ -1,0 +1,54 @@
+@if (!auth.isLoggedIn()) {
+  <p class="muted rf__note"><a class="text-link" routerLink="/auth/sign-in" [queryParams]="{ returnUrl: returnUrl() }">Sign in</a> to review a piece you've received.</p>
+} @else if (state(); as s) {
+  @if (s.review; as r) {
+    <div class="rf__mine">
+      <p class="label">Your review</p>
+      <app-rating [value]="r.rating" />
+      <p class="rf__title">{{ r.title }}</p>
+      <p>{{ r.body }}</p>
+      <p class="muted rf__status">
+        @switch (r.status) {
+          @case ('pending') { Thanks. We'll show it here once we've had a look. }
+          @case ('approved') { Shown since {{ r.date | date: 'd MMM y' }}. }
+          @default { This review isn't shown on the shop. }
+        }
+      </p>
+    </div>
+  } @else if (s.can_review) {
+    @if (!open()) {
+      <button type="button" class="btn btn--secondary" (click)="open.set(true)">Write a review</button>
+    } @else {
+      <form class="rf" (ngSubmit)="send()" novalidate>
+        <fieldset class="rf__stars">
+          <legend class="label">Your rating</legend>
+          <div class="rf__star-row" role="radiogroup">
+            @for (n of stars; track n) {
+              <button type="button" class="rf__star" role="radio" [attr.aria-checked]="rating() === n"
+                      [attr.aria-label]="n + (n === 1 ? ' star' : ' stars')" [class.is-on]="n <= rating()" (click)="rating.set(n)">★</button>
+            }
+          </div>
+          @if (errors()['rating']) { <p class="field__error" role="alert">{{ errors()['rating'] }}</p> }
+        </fieldset>
+        <label class="field">
+          <span class="label">Title</span>
+          <input class="input" name="title" [(ngModel)]="title" maxlength="160" required />
+          @if (errors()['title']) { <span class="field__error" role="alert">{{ errors()['title'] }}</span> }
+        </label>
+        <label class="field">
+          <span class="label">Your review</span>
+          <textarea class="textarea rf__body" name="body" rows="5" [(ngModel)]="body" maxlength="2000" required></textarea>
+          <span class="field__hint">How does it fit, feel and wear? At least 10 characters.</span>
+          @if (errors()['body']) { <span class="field__error" role="alert">{{ errors()['body'] }}</span> }
+        </label>
+        @if (message()) { <p class="notice notice--error" role="alert">{{ message() }}</p> }
+        <div class="rf__actions">
+          <button type="submit" class="btn" [disabled]="sending()">{{ sending() ? 'Sending…' : 'Send review' }}</button>
+          <button type="button" class="btn btn--secondary" (click)="open.set(false)">Cancel</button>
+        </div>
+      </form>
+    }
+  } @else if (s.reason) {
+    <p class="muted rf__note">{{ s.reason }}</p>
+  }
+}

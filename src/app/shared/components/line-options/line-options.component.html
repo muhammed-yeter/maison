@@ -1,0 +1,28 @@
+@let l = line();
+<div class="opts" [class.opts--compact]="compact()" role="group" [attr.aria-label]="'Options for ' + l.product.name">
+  <div class="opt">
+    <label class="opt__label" [for]="uid + '-c'">Colour</label>
+    <span class="opt__control">
+      <span class="swatch opt__swatch" [style.background]="draftHex()" aria-hidden="true"></span>
+      <select class="select opt__select opt__select--swatch" [id]="uid + '-c'" [value]="colour()" (change)="pickColour($any($event.target).value)"
+              [disabled]="colours().length < 2">
+        @for (c of colours(); track c.name) {
+          <option [value]="c.name" [disabled]="c.allSoldOut" [selected]="c.name === colour()">{{ c.name }}{{ c.allSoldOut ? ' (sold out)' : '' }}</option>
+        }
+      </select>
+    </span>
+  </div>
+  <div class="opt">
+    <label class="opt__label" [for]="uid + '-s'">Size</label>
+    <select class="select opt__select" [id]="uid + '-s'" (change)="pickSize($any($event.target).value)"
+            [attr.aria-invalid]="needsSize() ? 'true' : null" [attr.aria-describedby]="needsSize() ? uid + '-hint' : null">
+      @if (needsSize()) { <option value="" selected disabled>Choose</option> }
+      @for (s of sizes(); track s.size) {
+        <option [value]="s.size" [disabled]="s.sold_out" [selected]="!needsSize() && s.size === l.size">{{ s.size }}{{ s.sold_out ? ' (sold out)' : '' }}</option>
+      }
+    </select>
+  </div>
+  @if (needsSize()) {
+    <p class="opt__hint" [id]="uid + '-hint'" role="status">{{ l.size }} isn't available in {{ colour() }}. Choose a size to switch.</p>
+  }
+</div>

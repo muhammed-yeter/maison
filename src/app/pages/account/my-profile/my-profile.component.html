@@ -1,0 +1,65 @@
+<header class="page-head">
+  <h1 reveal>Profile &amp; preferences</h1>
+  <p reveal>Your details fill in checkout for you. Your sizes are picked for you on product pages.</p>
+</header>
+
+<div class="grid">
+  <section class="panel" reveal aria-labelledby="pr-details">
+    <h2 id="pr-details" class="eyebrow">Your details</h2>
+    <form class="form-grid form-grid--2" [formGroup]="details" (ngSubmit)="saveDetails()" novalidate>
+      <div class="field">
+        <label for="pr-first">First name</label>
+        <input id="pr-first" class="input" autocomplete="given-name" formControlName="first_name"
+               [attr.aria-invalid]="detailsTried() && details.controls.first_name.invalid" />
+        @if (detailsTried() && details.controls.first_name.invalid) { <p class="field__error">Enter your first name.</p> }
+      </div>
+      <div class="field">
+        <label for="pr-last">Last name</label>
+        <input id="pr-last" class="input" autocomplete="family-name" formControlName="last_name"
+               [attr.aria-invalid]="detailsTried() && details.controls.last_name.invalid" />
+        @if (detailsTried() && details.controls.last_name.invalid) { <p class="field__error">Enter your last name.</p> }
+      </div>
+      <div class="field">
+        <label for="pr-email">Email</label>
+        <input id="pr-email" class="input" [value]="auth.user()?.email" readonly aria-describedby="pr-email-hint" />
+        <p class="field__hint" id="pr-email-hint">Your sign-in email can't be changed here. Contact us if you need to change it.</p>
+      </div>
+      <div class="field">
+        <label for="pr-phone">Phone <span class="muted">(optional)</span></label>
+        <input id="pr-phone" type="tel" class="input" autocomplete="tel" formControlName="phone"
+               [attr.aria-invalid]="detailsTried() && details.controls.phone.invalid" />
+        @if (detailsTried() && details.controls.phone.invalid) { <p class="field__error">Use digits, spaces and + only.</p> }
+      </div>
+      <div class="span-2 form-actions">
+        <button type="submit" class="btn" [disabled]="busy() === 'details'" [attr.aria-busy]="busy() === 'details'">{{ busy() === 'details' ? 'Saving…' : 'Save details' }}</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel" reveal aria-labelledby="pr-prefs">
+    <h2 id="pr-prefs" class="eyebrow">Preferences</h2>
+    <form class="form-grid form-grid--2" [formGroup]="prefs" (ngSubmit)="savePrefs()" novalidate>
+      <div class="field">
+        <label for="pr-letter">Usual size for tops and outerwear</label>
+        <select id="pr-letter" class="select" formControlName="letter">
+          <option value="">No preference</option>
+          @for (s of letterSizes; track s) { <option [value]="s">{{ s }}</option> }
+        </select>
+      </div>
+      <div class="field">
+        <label for="pr-waist">Usual waist size for denim</label>
+        <select id="pr-waist" class="select" formControlName="waist">
+          <option value="">No preference</option>
+          @for (s of waistSizes; track s) { <option [value]="s">{{ s }}</option> }
+        </select>
+      </div>
+      <label class="check span-2">
+        <input type="checkbox" formControlName="newsletter" />
+        <span>Email me when a new collection lands</span>
+      </label>
+      <div class="span-2 form-actions">
+        <button type="submit" class="btn" [disabled]="busy() === 'prefs'" [attr.aria-busy]="busy() === 'prefs'">{{ busy() === 'prefs' ? 'Saving…' : 'Save preferences' }}</button>
+      </div>
+    </form>
+  </section>
+</div>

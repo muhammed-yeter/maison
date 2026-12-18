@@ -1,0 +1,88 @@
+<header class="page-head">
+  <a routerLink="/account/orders" class="link back" reveal><app-icon name="arrow-left" />Orders</a>
+  <h1 reveal>Order {{ number() }}</h1>
+  @if (order(); as placed) { <p reveal>Placed {{ placed.placed_at | date: 'd MMMM y, HH:mm' }}</p> }
+</header>
+
+@let o = order();
+@if (loading()) {
+  <app-loading label="Loading order" />
+} @else if (o) {
+  @if (o.status === 'cancelled') {
+    <p class="cancelled" role="status" reveal><span class="status status--cancelled">Cancelled</span>
+      This order was cancelled, so nothing will be sent. Questions? <a routerLink="/contact" class="text-link">Contact us</a>.</p>
+  } @else {
+    <ol class="track" reveal aria-label="Order status">
+      @for (s of steps; track s.status; let i = $index) {
+        <li [class.is-done]="i <= stepIndex()" [attr.aria-current]="i === stepIndex() ? 'step' : null">
+          <span class="track__dot" aria-hidden="true"></span>{{ s.label }}
+        </li>
+      }
+    </ol>
+  }
+  @if (o.history?.length) {
+    <section class="updates" reveal aria-labelledby="od-updates">
+      <h2 id="od-updates" class="eyebrow">Updates</h2>
+      <ol class="updates__list">
+        @for (h of updates(); track $index) {
+          <li>
+            <span class="updates__when"><time [attr.datetime]="h.changed_at">{{ h.changed_at | date: 'd MMM y, HH:mm' }}</time></span>
+            <span><strong>{{ labels[h.status] }}</strong>@if (h.note) { <span class="muted"> · {{ h.note }}</span> }</span>
+          </li>
+        }
+      </ol>
+    </section>
+  }
+
+  <div class="grid grid--2 detail">
+    <section class="panel" reveal aria-labelledby="od-items">
+      <h2 id="od-items" class="eyebrow">Items</h2>
+      <ul class="mini">
+        @for (l of o.lines; track $index) {
+          <li>
+            @if (l.product_id) {
+              <a class="media mini__img" [routerLink]="['/product', l.product_id]" tabindex="-1" aria-hidden="true"><img imgLoad [fitToBox]="l.image_fit_to_box" [src]="l.image" alt="" width="64" height="85" loading="lazy" /></a>
+            } @else {
+              <span class="media mini__img" aria-hidden="true"><img imgLoad [fitToBox]="l.image_fit_to_box" [src]="l.image" alt="" width="64" height="85" loading="lazy" /></span>
+            }
+            <span>@if (l.product_id) { <a [routerLink]="['/product', l.product_id]" class="mini__name">{{ l.name }}</a> } @else { <span class="mini__name">{{ l.name }}</span> }
+              <span class="muted">{{ l.colour }} · Size {{ l.size }} · Qty {{ l.quantity }}</span></span>
+            <span class="price">{{ l.line_total | money: o.currency }}</span>
+          </li>
+        }
+      </ul>
+      <dl class="totals">
+        <div><dt>Subtotal</dt><dd>{{ o.subtotal | money: o.currency }}</dd></div>
+        @if (o.discount) { <div><dt>Discount{{ o.promo_code ? ' (' + o.promo_code + ')' : '' }}</dt><dd>−{{ o.discount | money: o.currency }}</dd></div> }
+        <div><dt>{{ o.delivery === 'express' ? 'Express' : 'Standard' }} delivery</dt><dd>{{ o.shipping ? (o.shipping | money: o.currency) : 'Free' }}</dd></div>
+        <div class="totals__sum"><dt>Total</dt><dd>{{ o.total | money: o.currency }}</dd></div>
+      </dl>
+      <button type="button" class="btn btn--secondary" (click)="buyAgain(o)"><app-icon name="bag" />Buy these again</button>
+      @if (o.can_cancel) {
+        @if (!confirming()) {
+          <button type="button" class="text-link od__cancel" (click)="confirming.set(true)">Cancel this order</button>
+        } @else {
+          <div class="od__confirm" role="group" aria-labelledby="od-cancel-q">
+            <p id="od-cancel-q">Cancel order {{ o.number }}? Nothing will be sent, and you can't undo this.</p>
+            <div class="od__confirm-actions">
+              <button type="button" class="btn" (click)="cancel(o)" [disabled]="cancelling()">{{ cancelling() ? 'Cancelling…' : 'Yes, cancel it' }}</button>
+              <button type="button" class="btn btn--secondary" (click)="confirming.set(false)" [disabled]="cancelling()">Keep the order</button>
+            </div>
+          </div>
+        }
+      }
+    </section>
+
+    <section class="panel" reveal aria-labelledby="od-ship">
+      <h2 id="od-ship" class="eyebrow">Delivering to</h2>
+      <address class="addr">{{ o.ship_to.first_name }} {{ o.ship_to.last_name }}<br />{{ o.ship_to.address }}<br />{{ o.ship_to.city }} {{ o.ship_to.postcode }}<br />{{ o.ship_to.country }}</address>
+      <a routerLink="/delivery-returns" class="link">Delivery &amp; returns</a>
+    </section>
+  </div>
+} @else {
+  <div class="empty">
+    <h2>We couldn't find that order</h2>
+    <p>{{ error() }}</p>
+    <a routerLink="/account/orders" class="btn">See all orders</a>
+  </div>
+}

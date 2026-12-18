@@ -1,0 +1,43 @@
+<fieldset class="group">
+  <legend class="eyebrow">Shop for</legend>
+  <div class="chips">
+    <button type="button" class="chip" [attr.aria-pressed]="!gender()" (click)="changed.emit({ key: 'gender', value: null })">Everyone</button>
+    <button type="button" class="chip" [attr.aria-pressed]="gender() === 'women'" (click)="changed.emit({ key: 'gender', value: 'women' })">Women</button>
+    <button type="button" class="chip" [attr.aria-pressed]="gender() === 'men'" (click)="changed.emit({ key: 'gender', value: 'men' })">Men</button>
+  </div>
+</fieldset>
+<fieldset class="group">
+  <legend class="eyebrow">Size in stock</legend>
+  <div class="chips">
+    @for (s of sizes(); track s) {
+      <button type="button" class="chip chip--size" [attr.aria-pressed]="size() === s"
+              (click)="changed.emit({ key: 'size', value: size() === s ? null : s })">{{ s }}</button>
+    }
+  </div>
+</fieldset>
+<fieldset class="group">
+  <legend class="eyebrow">Colour</legend>
+  <div class="swatches">
+    @for (c of colours(); track c.name) {
+      <button type="button" class="swatch-btn" [attr.aria-pressed]="colour() === c.name" [attr.aria-label]="c.name" [title]="c.name"
+              (click)="changed.emit({ key: 'colour', value: colour() === c.name ? null : c.name })"><span class="swatch" [style.background]="c.hex"></span></button>
+    }
+  </div>
+  @if (colour()) { <p class="picked">{{ colour() }}</p> }
+</fieldset>
+<fieldset class="group">
+  <legend class="eyebrow">Price</legend>
+  <div class="chips">
+    @for (r of prices(); track r.key) {
+      <button type="button" class="chip" [attr.aria-pressed]="price() === r.key"
+              (click)="changed.emit({ key: 'price', value: price() === r.key ? null : r.key })">{{ r.label }}</button>
+    }
+  </div>
+</fieldset>
+<fieldset class="group">
+  <legend class="eyebrow">Offers</legend>
+  <label class="check">
+    <input type="checkbox" [checked]="sale()" (change)="changed.emit({ key: 'sale', value: $any($event.target).checked ? 'true' : null })" />
+    On sale only
+  </label>
+</fieldset>

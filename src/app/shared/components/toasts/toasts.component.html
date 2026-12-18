@@ -1,0 +1,12 @@
+<div #box class="toasts" popover="manual" role="status" aria-live="polite">
+  @for (t of toast.toasts(); track t.id) {
+    <div class="toast" [class.toast--error]="t.kind === 'error'" [attr.role]="t.kind === 'error' ? 'alert' : null">
+      <app-icon [name]="t.kind === 'ok' ? 'check' : t.kind === 'error' ? 'close' : 'info'" />
+      <p>{{ t.text }}</p>
+      @for (a of t.actions; track a.label) {
+        @if (a.path) { <a class="link" [routerLink]="a.path" (click)="toast.dismiss(t.id)">{{ a.label }}</a> }
+        @else { <button type="button" class="link" (click)="a.run?.(); toast.dismiss(t.id)">{{ a.label }}</button> }
+      }
+    </div>
+  }
+</div>

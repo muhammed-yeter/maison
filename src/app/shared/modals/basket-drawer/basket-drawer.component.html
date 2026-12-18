@@ -1,0 +1,55 @@
+<app-sheet [label]="'Your bag (' + basketService.count() + ')'" [open]="basketService.drawerOpen()" (closed)="basketService.drawerOpen.set(false)">
+  @if (basketService.status() === 'loading') {
+    <p class="state" role="status">Loading your bag…</p>
+  } @else if (basketService.status() === 'error') {
+    <div class="empty" role="alert">
+      <h2>We couldn't load your bag</h2>
+      <p>Check your connection and try again.</p>
+      <button type="button" class="btn" (click)="basketService.reload()">Try again</button>
+    </div>
+  } @else if (basketService.isEmpty()) {
+    <div class="empty">
+      <app-icon name="bag" />
+      <h2>Your bag is empty</h2>
+      <p>Pieces you add will wait here while you browse.</p>
+      <a routerLink="/shop" class="btn" (click)="basketService.drawerOpen.set(false)">Start shopping</a>
+    </div>
+  } @else {
+    <p class="ship" [class.ship--done]="!basketService.freeShippingGap()">
+      @if (basketService.freeShippingGap()) { You're {{ basketService.freeShippingGap() | money }} away from free standard delivery. }
+      @else { Your order qualifies for free standard delivery. }
+    </p>
+    <div class="bar" aria-hidden="true"><span [style.width.%]="progress()"></span></div>
+    <ul class="lines">
+      @for (line of basketService.items(); track $index) {
+        <li class="line">
+          <a class="media line__img" [routerLink]="['/product', line.product_id]" (click)="basketService.drawerOpen.set(false)" tabindex="-1" aria-hidden="true">
+            <img imgLoad [fitToBox]="line.image.fit_to_box" [src]="line.image.src" alt="" width="88" height="117" loading="lazy" />
+          </a>
+          <div class="line__info">
+            <a class="line__name" [routerLink]="['/product', line.product_id]" (click)="basketService.drawerOpen.set(false)">{{ line.product.name }}</a>
+            <app-line-options [line]="line" compact />
+            @if (!line.available) { <p class="line__warn" role="status">This colour and size has sold out. Choose another or remove it.</p> }
+            <div class="line__row">
+              <app-qty-stepper [value]="line.quantity" [label]="line.product.name + ', ' + line.colour + ', size ' + line.size"
+                               (changed)="basketService.setQuantity(line.key, $event)" />
+              <span class="price">{{ line.line_total | money }} @if (line.base_price > line.unit_price) { <s><span class="visually-hidden">Was </span>{{ line.base_price * line.quantity | money }}</s> }</span>
+            </div>
+            <button type="button" class="text-link line__remove" (click)="remove(line)"
+                    [attr.aria-label]="'Remove ' + line.product.name + ', ' + line.colour + ', size ' + line.size">Remove</button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+  <div sheet-foot>
+  @if (!basketService.isEmpty() && basketService.status() === 'ready') {
+    <footer class="foot">
+      <p class="foot__row"><span>Subtotal</span><span class="price">{{ basketService.subtotal() | money }}</span></p>
+      <p class="muted foot__note">Delivery is worked out at checkout.</p>
+      <a routerLink="/checkout" class="btn btn--block" (click)="basketService.drawerOpen.set(false)"><app-icon name="lock" />Checkout</a>
+      <a routerLink="/cart" class="btn btn--secondary btn--block" (click)="basketService.drawerOpen.set(false)">View bag</a>
+    </footer>
+  }
+  </div>
+</app-sheet>

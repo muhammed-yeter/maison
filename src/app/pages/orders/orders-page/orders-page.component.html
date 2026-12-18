@@ -1,0 +1,40 @@
+<header class="page-head">
+  <h1 reveal>Orders</h1>
+  <p reveal>Every order placed on your account. Guest orders with your email are added when you sign in.</p>
+</header>
+
+@if (loading()) {
+  <app-loading label="Loading orders" />
+} @else if (error()) {
+  <p class="notice notice--error" role="alert">{{ error() }}</p>
+} @else if (orders().length) {
+  <ul class="orders">
+    @for (o of orders(); track o.number) {
+      <li reveal>
+        <a [routerLink]="['/account/orders', o.number]" class="order">
+          <div class="order__top">
+            <span><strong>{{ o.number }}</strong><span class="muted"> · {{ o.placed_at | date: 'd MMM y' }}</span></span>
+            <span [class]="'status status--' + o.status">{{ statusLabels[o.status] }}</span>
+          </div>
+          <div class="order__thumbs" aria-hidden="true">
+            @for (l of o.lines.slice(0, 4); track $index) {
+              <span class="media order__img"><img imgLoad [fitToBox]="l.image_fit_to_box" [src]="l.image" alt="" width="56" height="75" loading="lazy" /></span>
+            }
+            @if (o.lines.length > 4) { <span class="order__more">+{{ o.lines.length - 4 }}</span> }
+          </div>
+          <div class="order__foot">
+            <span class="muted">{{ item_count(o) }} {{ item_count(o) === 1 ? 'item' : 'items' }} · {{ o.delivery === 'express' ? 'Express' : 'Standard' }} delivery</span>
+            <span class="price">{{ o.total | money: o.currency }}</span>
+          </div>
+        </a>
+      </li>
+    }
+  </ul>
+} @else {
+  <div class="empty" reveal>
+    <app-icon name="bag" />
+    <h2>No orders yet</h2>
+    <p>When you place an order it will show here, with its status.</p>
+    <a routerLink="/shop" class="btn">Start shopping</a>
+  </div>
+}

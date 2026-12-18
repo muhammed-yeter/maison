@@ -1,0 +1,8 @@
+:host { display: contents; }
+svg {
+  display: block;
+  flex: none;
+  width: var(--icon-size, var(--icon, 20px));
+  height: var(--icon-size, var(--icon, 20px));
+  transition: transform var(--dur-fast, 200ms) var(--ease-out, ease);
+}

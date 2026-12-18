@@ -1,0 +1,36 @@
+.list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--space-4);
+  align-items: center;
+  min-height: var(--space-8);
+  border-top: 1px solid var(--c-line);
+  font-size: var(--fs-14);
+}
+
+.prefs {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--fs-14);
+}
+
+.prefs div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.prefs dt {
+  color: var(--c-muted);
+}
+
+.page-head p:first-child
+{
+  font-size: 2rem !important;
+}

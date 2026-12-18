@@ -1,0 +1,4 @@
+.sg { display: grid; gap: var(--space-7); padding-bottom: var(--section); max-width: calc(880px + 2 * var(--gutter)); }
+.sg h2 { font-size: var(--fs-28); margin-bottom: var(--space-4); }
+.note { font-size: var(--fs-13); margin-top: var(--space-3); }
+.how { padding-left: var(--space-5); display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }

@@ -1,0 +1,44 @@
+<footer class="ftr">
+  <section class="ftr__news container" aria-labelledby="news-title">
+    <div reveal>
+      <h2 id="news-title">New arrivals, first.</h2>
+      <p class="muted">Sign up for updates on new arrivals.</p>
+    </div>
+    @if (state() === 'done') {
+      <p class="notice notice--ok" role="status">Thanks, you're on the list. Your choice is saved{{ auth.isLoggedIn() ? ' in your account preferences' : ' on this device' }}.</p>
+    } @else {
+      <form class="ftr__form" (ngSubmit)="subscribe()" novalidate>
+        <div class="field">
+          <label for="news-email">Email address</label>
+          <div class="ftr__row">
+            <input id="news-email" name="email" type="email" class="input" autocomplete="email" placeholder="you@example.com"
+                   [ngModel]="email() || (auth.user()?.email ?? '')" (ngModelChange)="email.set($event); state.set('idle')"
+                   [attr.aria-invalid]="state() === 'invalid'" aria-describedby="news-help" />
+            <button type="submit" class="btn" [disabled]="state() === 'busy'" [attr.aria-busy]="state() === 'busy'">Sign up</button>
+          </div>
+          @if (state() === 'invalid') { <p class="field__error" id="news-help">Enter an email address like name&#64;example.com.</p> }
+          @else { <p class="field__hint" id="news-help">You can unsubscribe at any time.</p> }
+        </div>
+      </form>
+    }
+  </section>
+
+  <div class="ftr__main container">
+    <div class="ftr__brand" reveal>
+      <a routerLink="/" class="ftr__logo brand-name">{{ store().store_name }}</a>
+      <p class="muted">{{ site.tagline }}</p>
+    </div>
+    @for (col of columns; track col.title) {
+      <nav class="ftr__col" reveal [attr.aria-label]="col.title">
+        <h3 class="eyebrow">{{ col.title }}</h3>
+        <ul>
+          @for (l of col.links; track l.label) { <li><a class="u-line" [routerLink]="l.path" [queryParams]="l.query">{{ l.label }}</a></li> }
+        </ul>
+      </nav>
+    }
+  </div>
+
+  <div class="ftr__base container">
+    <p>© {{ year }} {{ store().store_name }}. All rights reserved.</p>
+  </div>
+</footer>

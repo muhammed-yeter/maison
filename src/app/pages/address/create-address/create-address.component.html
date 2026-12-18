@@ -1,0 +1,36 @@
+<header class="page-head">
+  <a routerLink="/account/addresses" class="link back" reveal><app-icon name="arrow-left" />Addresses</a>
+  <h1 reveal>{{ editing() ? 'Edit address' : 'Add an address' }}</h1>
+</header>
+
+@if (loading()) {
+  <app-loading label="Loading address" />
+} @else if (missing()) {
+  <div class="empty"><h2>We couldn't find that address</h2><p>It may have been deleted.</p><a routerLink="/account/addresses" class="btn">Back to addresses</a></div>
+} @else {
+  <form class="form-grid form-grid--2 form" [formGroup]="form" (ngSubmit)="save()" novalidate reveal>
+    @for (f of fields; track f.name) {
+      <div class="field" [class.span-2]="f.wide">
+        <label [for]="'ad-' + f.name">{{ f.label }} @if (f.optional) { <span class="muted">(optional)</span> }</label>
+        <input [id]="'ad-' + f.name" class="input" [formControlName]="f.name" [attr.autocomplete]="f.auto" [attr.type]="f.type ?? 'text'"
+               [attr.aria-invalid]="show(f.name)" [attr.aria-describedby]="show(f.name) ? 'ad-' + f.name + '-err' : (f.hint ? 'ad-' + f.name + '-hint' : null)" />
+        @if (show(f.name)) { <p class="field__error" [id]="'ad-' + f.name + '-err'">{{ f.error }}</p> }
+        @else if (f.hint) { <p class="field__hint" [id]="'ad-' + f.name + '-hint'">{{ f.hint }}</p> }
+      </div>
+    }
+    <div class="field">
+      <label for="ad-country">Country</label>
+      <select id="ad-country" class="select" formControlName="country" autocomplete="country-name">
+        @for (c of countries; track c) { <option [value]="c">{{ c }}</option> }
+      </select>
+    </div>
+    <label class="check span-2">
+      <input type="checkbox" formControlName="is_default" />
+      <span>Use as my default address</span>
+    </label>
+    <div class="span-2 actions">
+      <button type="submit" class="btn" [disabled]="busy()" [attr.aria-busy]="busy()">{{ busy() ? 'Saving…' : 'Save address' }}</button>
+      <a routerLink="/account/addresses" class="btn btn--secondary">Cancel</a>
+    </div>
+  </form>
+}

@@ -1,0 +1,6 @@
+.loading { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-8) 0; }
+.loading__track { position: relative; display: block; width: var(--space-10); height: 1px; overflow: hidden; background: var(--c-line); }
+.loading__bar { position: absolute; inset: 0; background: var(--c-ink); transform-origin: left center;
+  animation: sweep var(--dur-slower) var(--ease-in-out) infinite; }
+.loading__text { font: 500 var(--fs-13) / 1 var(--font-body); text-transform: uppercase; letter-spacing: var(--tracking-label); color: var(--c-muted); }
+@keyframes sweep { 0% { transform: translateX(-100%) scaleX(0.4); } 100% { transform: translateX(100%) scaleX(0.4); } }

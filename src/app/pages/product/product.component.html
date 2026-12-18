@@ -1,0 +1,147 @@
+@if (product(); as p) {
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a><span aria-hidden="true">/</span>
+      <a routerLink="/shop">Shop</a><span aria-hidden="true">/</span>
+      @if (category()) { <a [routerLink]="['/shop', category()!.id]">{{ category()!.name }}</a><span aria-hidden="true">/</span> }
+      <span aria-current="page">{{ p.name }}</span>
+    </nav>
+
+    <div class="pdp">
+      <section class="gallery" aria-label="Photos">
+        <div class="media gallery__main" reveal="fade">
+          @for (img of [shownImage()]; track img.src) {
+            <img imgLoad class="gallery__img" [fitToBox]="img.fit_to_box" [src]="img.src" [alt]="img.alt" [width]="img.width" [height]="img.height" fetchpriority="high" />
+          }
+          @if (onSale()) { <span class="badge badge--sale gallery__badge">Sale</span> }
+        </div>
+        @if (images().length > 1) {
+          <ul class="gallery__thumbs">
+            @for (img of images(); track img.src; let i = $index) {
+              <li>
+                <button type="button" class="media gallery__thumb" [class.is-active]="i === activeImage()" (click)="activeImage.set(i)"
+                        [attr.aria-label]="'Show photo ' + (i + 1) + ' of ' + images().length" [attr.aria-pressed]="i === activeImage()">
+                  <img [fitToBox]="img.fit_to_box" [src]="img.src" alt="" [width]="img.width" [height]="img.height" loading="lazy" />
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="info" aria-labelledby="pdp-title">
+        <p class="eyebrow" reveal>{{ category()?.name }}</p>
+        <h1 id="pdp-title" reveal>{{ p.name }}</h1>
+        <p class="price info__price" reveal [class.price--sale]="onSale()">
+          {{ price() | money }}
+          @if (onSale()) { <s><span class="visually-hidden">Was </span>{{ wasPrice() | money }}</s> }
+        </p>
+        @if (p.reviews.length) {
+          <a [routerLink]="[]" fragment="reviews" class="info__rating" reveal><app-rating [value]="p.rating" /> {{ p.rating }} · {{ p.reviews.length }} {{ p.reviews.length === 1 ? 'review' : 'reviews' }}</a>
+        }
+
+        <p class="info__desc" reveal>{{ p.description }}</p>
+
+        @let c = colour()!;
+        <fieldset class="colours">
+          <legend class="label">Colour <span class="muted colours__name">{{ c.name }}</span></legend>
+          @if (colours().length > 1) {
+            <div class="swatches" role="radiogroup" aria-label="Colour">
+              @for (opt of colours(); track opt.name) {
+                <button type="button" class="swatch-btn" role="radio" [attr.aria-checked]="opt.name === c.name" [attr.aria-label]="opt.name"
+                        [title]="opt.name" (click)="pickColour(opt.name)"><span class="swatch" [style.background]="opt.hex"></span></button>
+              }
+            </div>
+            @if (photosOfOther()) { <p class="field__hint">Photos show {{ p.colour.name }}.</p> }
+          } @else {
+            <p class="info__colour"><span class="swatch" [style.background]="c.hex"></span></p>
+          }
+        </fieldset>
+
+        <fieldset class="sizes" [attr.aria-describedby]="sizeError() ? 'size-error' : null">
+          <legend class="label">Size</legend>
+          <button type="button" class="text-link sizes__guide" (click)="guideOpen.set(true)"><app-icon name="ruler" />Size guide</button>
+          <div class="sizes__list">
+            @for (s of p.sizes; track s) {
+              <button type="button" class="chip sizes__chip" [disabled]="isSoldOut(s)" [attr.aria-pressed]="size() === s" (click)="pick(s)"
+                      [attr.aria-label]="isSoldOut(s) ? s + ', sold out' : few_left(s) ? s + ', only ' + few_left(s) + ' left' : null">{{ s }}@if (!isSoldOut(s) && few_left(s)) {<span class="sizes__dot" aria-hidden="true"></span>}</button>
+            }
+          </div>
+          @if (sizeError()) { <p class="field__error" id="size-error" role="alert">Choose a size first.</p> }
+          @else if (size() && few_left(size()!)) { <p class="field__hint sizes__few" role="status">Only {{ few_left(size()!) }} left in {{ c.name }}, size {{ size() }}.</p> }
+          @else if (preferred()) { <p class="field__hint">Your usual size from your preferences is selected.</p> }
+          @else if (c.sold_out.length) { <p class="field__hint">Crossed-out sizes are sold out in {{ c.name }}.</p> }
+        </fieldset>
+
+        <div class="actions">
+          <button type="button" class="btn btn--lg actions__add" (click)="addToBag()"><app-icon name="bag" />Add to bag</button>
+          <button type="button" class="btn btn--secondary btn--lg actions__save" (click)="toggleSaved()" [attr.aria-pressed]="saved()"
+                  [attr.aria-label]="saved() ? 'Remove from wishlist' : 'Save to wishlist'">
+            <app-icon [name]="saved() ? 'heart-filled' : 'heart'" />
+          </button>
+        </div>
+        @if (added()) { <p class="notice notice--ok" role="status">Added {{ c.name }}, size {{ size() }}, to your bag.</p> }
+
+        <ul class="perks">
+          <li><app-icon name="truck" />Free standard delivery over {{ store().free_shipping_from | money }}</li>
+          <li><app-icon name="return" />{{ store().returns_days }}-day returns</li>
+        </ul>
+
+        <div class="accs">
+          <details class="acc" open>
+            <summary>Details</summary>
+            <div><ul class="bullets">@for (d of p.details; track d) { <li>{{ d }}</li> }</ul></div>
+          </details>
+          <details class="acc">
+            <summary>Care</summary>
+            <div><p>{{ p.care }}</p></div>
+          </details>
+          <details class="acc">
+            <summary>Delivery & returns</summary>
+            <div>
+              <p>Standard delivery takes 3 to 5 working days. Express takes 1 to 2.</p>
+              <p>Return unworn items within {{ store().returns_days }} days. <a routerLink="/delivery-returns" class="text-link">Full details</a></p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </div>
+
+    <section id="reviews" class="section reviews" aria-labelledby="rev-title">
+      <div class="section-head" reveal>
+        <h2 id="rev-title">Reviews</h2>
+        @if (p.reviews.length) { <p class="reviews__score"><app-rating [value]="p.rating" /> {{ p.rating }} out of 5</p> }
+      </div>
+      <ul class="reviews__list">
+        @for (r of p.reviews; track $index) {
+          <li class="review" reveal>
+            <app-rating [value]="r.rating" />
+            <h3>{{ r.title }}</h3>
+            <p>{{ r.body }}</p>
+            <p class="muted review__by">{{ r.author }} · <time [attr.datetime]="r.date">{{ r.date | date: 'd MMM y' }}</time></p>
+          </li>
+        } @empty {
+          <li class="muted">No reviews yet.</li>
+        }
+      </ul>
+      <app-review-form [product_id]="p.id" [returnUrl]="'/product/' + p.id" />
+    </section>
+
+    @if (related().length) {
+      <section class="related" aria-labelledby="rel-title">
+        <div class="section-head" reveal><h2 id="rel-title">You may also like</h2></div>
+        <div class="product-grid">
+          @for (r of related(); track r.id) { <app-product-card [product]="r" /> }
+        </div>
+      </section>
+    }
+  </div>
+
+  <app-sheet label="Size guide" [open]="guideOpen()" (closed)="guideOpen.set(false)">
+    <p class="muted guide__intro">Measurements are body measurements in centimetres. If you are between sizes, go up for a relaxed fit.</p>
+    <app-size-table [table]="sizeTable()" [caption]="'Size chart for ' + p.name" />
+    <p class="guide__more"><a routerLink="/size-guide" class="link" (click)="guideOpen.set(false)">Full size guide</a></p>
+  </app-sheet>
+} @else {
+  <app-not-found heading="We couldn't find that piece" message="It may have sold out or the link may be wrong." />
+}

@@ -1,0 +1,34 @@
+@if (collection(); as c) {
+  <section class="hero" [attr.aria-labelledby]="'c-' + c.id">
+    <img reveal="settle" [fitToBox]="c.hero.fit_to_box" [src]="c.hero.src" [alt]="c.hero.alt" [width]="c.hero.width" [height]="c.hero.height" fetchpriority="high" />
+    <div class="hero__copy container">
+      <p class="eyebrow" reveal [revealOffset]="120">{{ c.kicker }}</p>
+      <h1 [id]="'c-' + c.id" reveal [revealOffset]="120">{{ c.name }}</h1>
+      <p class="hero__intro" reveal [revealOffset]="120">{{ c.intro }}</p>
+    </div>
+  </section>
+
+  <section class="story container section--tight">
+    @for (para of c.story; track $index) { <p reveal>{{ para }}</p> }
+    <p class="script story__sig" reveal>{{ site.signature }}</p>
+  </section>
+
+  <section class="container" aria-labelledby="pieces-title">
+    <div class="section-head" reveal>
+      <h2 id="pieces-title">The pieces</h2>
+      <p class="muted">{{ products().length }} pieces</p>
+    </div>
+    <div class="product-grid">
+      @for (p of products(); track p.id) { <app-product-card [product]="p" /> }
+    </div>
+  </section>
+
+  <nav class="section container more" aria-label="Other collections">
+    <p class="eyebrow" reveal>More to explore</p>
+    <ul>
+      @for (o of others(); track o.id) { <li reveal><a class="u-line" [routerLink]="['/collections', o.id]">{{ o.name }}</a></li> }
+    </ul>
+  </nav>
+} @else {
+  <app-not-found heading="We couldn't find that collection" message="It may have ended. Our current collections are a click away." />
+}

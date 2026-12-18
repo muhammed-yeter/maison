@@ -1,0 +1,37 @@
+<a routerLink="/account/inbox" [queryParams]="{ tab: 'messages' }" class="back u-line"><app-icon name="arrow-left" />Inbox</a>
+@if (loading()) {
+  <app-loading label="Loading the conversation" />
+} @else if (thread(); as t) {
+  <header class="page-head">
+    <p class="eyebrow" reveal><span [class]="'status status--' + t.status">{{ statusLabel[t.status] }}</span></p>
+    <h1 reveal>{{ t.subject }}</h1>
+    <p reveal>Started {{ t.created_at | date: 'd MMM y' }}. Answers also go to {{ t.email }}.</p>
+  </header>
+  <ol class="thread" aria-label="Messages">
+    @for (m of t.messages; track m.id) {
+      <li class="msg" [class.msg--staff]="m.from_staff">
+        <p class="msg__head"><strong>{{ m.from_staff ? m.author_name + ', ' + storeTeam : 'You' }}</strong><span>{{ m.created_at | date: 'd MMM y, HH:mm' }}</span></p>
+        <p class="msg__body">{{ m.body }}</p>
+      </li>
+    }
+  </ol>
+  @if (t.status === 'closed') {
+    <p class="notice">This conversation is closed. To ask something new, <a routerLink="/contact" class="text-link">write to us again</a>.</p>
+  } @else {
+    <form class="reply" [formGroup]="form" (ngSubmit)="send(t)" novalidate>
+      <label for="reply-box" class="label">Reply</label>
+      <textarea id="reply-box" class="textarea" maxlength="4000" [formControl]="reply"
+                [attr.aria-invalid]="tried() && reply.invalid" [attr.aria-describedby]="tried() && reply.invalid ? 'reply-err' : null"></textarea>
+      @if (tried() && reply.invalid) { <p class="field__error" id="reply-err">Write a reply of at least 10 characters.</p> }
+      @if (sendError()) { <p class="notice notice--error" role="alert">{{ sendError() }}</p> }
+      <div><button type="submit" class="btn" [disabled]="sending()">{{ sending() ? 'Sending…' : 'Send reply' }}</button></div>
+    </form>
+  }
+} @else {
+  <div class="empty">
+    <app-icon name="mail" />
+    <h2>We couldn't open this conversation</h2>
+    <p>{{ error() }}</p>
+    <a routerLink="/account/inbox" [queryParams]="{ tab: 'messages' }" class="btn">Back to your inbox</a>
+  </div>
+}

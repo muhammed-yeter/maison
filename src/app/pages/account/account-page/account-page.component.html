@@ -1,0 +1,57 @@
+<header class="page-head">
+  <p class="script" reveal>Hello</p>
+  <h1 reveal>{{ auth.user()?.first_name }} {{ auth.user()?.last_name }}</h1>
+  <p reveal>Member since {{ auth.user()?.created_at | date: 'MMMM y' }}.</p>
+</header>
+
+<div class="grid grid--2">
+  <section class="panel" reveal aria-labelledby="ov-orders">
+    <div class="panel__head"><h2 id="ov-orders">Recent orders</h2><a routerLink="/account/orders" class="link panel__link">All orders</a></div>
+    @if (loading()) {
+      <app-loading label="Loading orders" />
+    } @else if (ordersError()) {
+      <p class="notice notice--error" role="alert">{{ ordersError() }}</p>
+    } @else if (orders().length) {
+      <ul class="list">
+        @for (o of orders().slice(0, 3); track o.number) {
+          <li><a [routerLink]="['/account/orders', o.number]" class="row">
+            <span><strong>{{ o.number }}</strong><span class="muted"> · {{ o.placed_at | date: 'd MMM y' }}</span></span>
+            <span class="status" [class]="'status status--' + o.status">{{ statusLabels[o.status] }}</span>
+            <span class="price">{{ o.total | money }}</span>
+          </a></li>
+        }
+      </ul>
+    } @else {
+      <p class="muted">No orders yet. Orders you place while signed in, or as a guest with {{ auth.user()?.email }}, appear here.</p>
+      <a routerLink="/shop" class="btn btn--secondary btn--sm">Start shopping</a>
+    }
+  </section>
+
+  <section class="panel" reveal aria-labelledby="ov-addr">
+    <div class="panel__head"><h2 id="ov-addr">Default address</h2><a routerLink="/account/addresses" class="link panel__link">Manage</a></div>
+    @let a = book.defaultAddress();
+    @if (book.loading()) {
+      <app-loading label="Loading addresses" />
+    } @else if (book.error()) {
+      <p class="notice notice--error" role="alert">{{ book.error() }}</p>
+    } @else if (a) {
+      <address class="addr">{{ a.first_name }} {{ a.last_name }}<br />{{ a.address }}<br />{{ a.city }} {{ a.postcode }}<br />{{ a.country }}</address>
+    } @else {
+      <p class="muted">Save an address to check out faster.</p>
+      <a routerLink="/account/addresses/new" class="btn btn--secondary btn--sm">Add an address</a>
+    }
+  </section>
+
+  <section class="panel" reveal aria-labelledby="ov-prefs">
+    <div class="panel__head"><h2 id="ov-prefs">Preferences</h2><a routerLink="/account/profile" class="link panel__link">Edit</a></div>
+    <dl class="prefs">
+      <div><dt>Usual size</dt><dd>{{ sizes() || 'Not set' }}</dd></div>
+      <div><dt>Newsletter</dt><dd>{{ auth.user()?.preferences?.newsletter ? 'Subscribed' : 'Not subscribed' }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="panel" reveal aria-labelledby="ov-wish">
+    <div class="panel__head"><h2 id="ov-wish">Wishlist</h2><a routerLink="/wishlist" class="link panel__link">Open</a></div>
+    <p class="muted">{{ wishlist.count() ? wishlist.count() + (wishlist.count() === 1 ? ' piece' : ' pieces') + ' saved to your account.' : 'Nothing saved yet. Tap the heart on any piece.' }}</p>
+  </section>
+</div>

@@ -1,0 +1,56 @@
+@let p = product();
+<article class="card">
+  <div class="card__media">
+    @let imgs = images();
+    <a [routerLink]="link()" [queryParams]="query()" class="media card__img" tabindex="-1" aria-hidden="true">
+      @for (img of [imgs[0]]; track img.src) {
+        <img imgLoad [fitToBox]="img.fit_to_box" [src]="img.src" [alt]="img.alt" [width]="img.width" [height]="img.height"
+             [attr.loading]="priority() ? 'eager' : 'lazy'" decoding="async" />
+      }
+      @if (imgs[1]; as alt) {
+        <img class="card__alt" [fitToBox]="alt.fit_to_box" [src]="alt.src" alt="" [width]="alt.width" [height]="alt.height" loading="lazy" decoding="async" />
+      }
+    </a>
+    <div class="card__badges">
+      @if (onSale()) { <span class="badge badge--sale">Sale</span> }
+      @else if (p.is_new) { <span class="badge">New</span> }
+    </div>
+    <button type="button" class="icon-btn card__save" (click)="toggleSaved()"
+            [attr.aria-pressed]="saved()" [attr.aria-label]="(saved() ? 'Remove ' : 'Save ') + p.name + (saved() ? ' from wishlist' : ' to wishlist')">
+      <app-icon [name]="saved() ? 'heart-filled' : 'heart'" />
+    </button>
+    <div class="card__quick" role="group" [attr.aria-label]="'Quick add ' + p.name">
+      @if (allSoldOut()) {
+        <span class="card__quick-label">Sold out</span>
+      } @else {
+        <span class="card__quick-label">Quick add</span>
+        <div class="card__sizes">
+          @for (s of p.sizes; track s) {
+            <button type="button" class="card__size" [disabled]="isSoldOut(s)" (click)="add(s)"
+                    [attr.aria-label]="isSoldOut(s) ? 'Size ' + s + ' sold out' : 'Add size ' + s + ' to bag'">{{ s === 'One size' ? 'Add' : s }}</button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+  <div class="card__body">
+    <h3 class="card__name"><a class="u-line" [routerLink]="link()" [queryParams]="query()">{{ p.name }}</a></h3>
+    <p class="price" [class.price--sale]="onSale()">
+      {{ price() | money }}
+      @if (onSale()) { <s><span class="visually-hidden">Was </span>{{ wasPrice() | money }}</s> }
+    </p>
+  </div>
+  @if (colours().length > 1) {
+    <div class="card__colour" role="radiogroup" [attr.aria-label]="'Colour of ' + p.name">
+      @for (c of colours(); track c.name) {
+        <button type="button" class="card__swatch" role="radio" [attr.aria-checked]="c.name === colour().name"
+                [attr.aria-label]="c.name" [title]="c.name" (click)="pickColour(c.name)">
+          <span class="swatch" [style.background]="c.hex"></span>
+        </button>
+      }
+      <span>{{ colour().name }}</span>
+    </div>
+  } @else {
+    <p class="card__colour"><span class="swatch" [style.background]="p.colour.hex" aria-hidden="true"></span> {{ p.colour.name }}</p>
+  }
+</article>

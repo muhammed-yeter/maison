@@ -1,0 +1,76 @@
+@let s = state();
+<div class="container">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a><span aria-hidden="true">/</span>
+    @if (current()) { <a routerLink="/shop">Shop</a><span aria-hidden="true">/</span><span aria-current="page">{{ current()!.name }}</span> }
+    @else { <span aria-current="page">Shop</span> }
+  </nav>
+
+  <header class="page-head">
+    <h1 reveal>{{ title() }}</h1>
+    @if (current()) { <p reveal>{{ current()!.blurb }}</p> }
+    @if (s.q) { <p><button type="button" class="text-link" (click)="clearSearch()">Clear search</button></p> }
+  </header>
+
+  <nav class="cats" reveal="fade" aria-label="Categories">
+    <ul>
+      <li><a routerLink="/shop" queryParamsHandling="preserve" class="chip" [class.is-active]="!current()" [attr.aria-current]="!current() ? 'page' : null">All</a></li>
+      @for (c of categories; track c.id) {
+        <li><a [routerLink]="['/shop', c.id]" queryParamsHandling="preserve" class="chip" [class.is-active]="current()?.id === c.id"
+               [attr.aria-current]="current()?.id === c.id ? 'page' : null">{{ c.name }}</a></li>
+      }
+    </ul>
+  </nav>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Filters">
+      <app-shop-filters [gender]="s.gender" [size]="s.size" [sale]="s.sale" [price]="s.price" [colour]="s.colour" [sizes]="sizes" [colours]="colours" [prices]="prices" (changed)="setParam($event.key, $event.value)" />
+      @if (activeCount()) { <button type="button" class="link" (click)="clearFilters()">Clear filters</button> }
+    </aside>
+
+    <div class="main">
+      <div class="toolbar">
+        <button type="button" class="btn btn--secondary btn--sm toolbar__filter" (click)="filtersOpen.set(true)">
+          <app-icon name="filter" />Filter @if (activeCount()) { ({{ activeCount() }}) }
+        </button>
+        <p class="toolbar__count" role="status">{{ results().length }} {{ results().length === 1 ? 'piece' : 'pieces' }}</p>
+        <div class="toolbar__sort">
+          <label for="sort" class="visually-hidden">Sort by</label>
+          <select id="sort" class="select" [value]="s.sort" (change)="setParam('sort', $any($event.target).value === 'featured' ? null : $any($event.target).value)">
+            @for (o of sortOptions; track o.value) { <option [value]="o.value" [selected]="o.value === s.sort">{{ o.label }}</option> }
+          </select>
+        </div>
+      </div>
+
+      @if (activeFilters().length) {
+        <ul class="active" aria-label="Filters in use">
+          @for (f of activeFilters(); track f.key) {
+            <li><button type="button" class="chip" (click)="setParam(f.key, null)" [attr.aria-label]="'Remove filter: ' + f.label">{{ f.label }}<app-icon name="close" /></button></li>
+          }
+          <li><button type="button" class="text-link active__clear" (click)="clearFilters()">Clear all</button></li>
+        </ul>
+      }
+
+      @if (results().length) {
+        <div class="product-grid">
+          @for (p of results(); track p.id; let i = $index) { <app-product-card [product]="p" [priority]="i < 4" /> }
+        </div>
+      } @else {
+        <div class="empty" reveal>
+          <app-icon name="search" />
+          <h2>Nothing matches yet</h2>
+          <p>Try another size, remove a filter or browse everything.</p>
+          <a routerLink="/shop" class="btn">See all clothing</a>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<app-sheet label="Filter" side="left" [open]="filtersOpen()" (closed)="filtersOpen.set(false)">
+  <app-shop-filters [gender]="s.gender" [size]="s.size" [sale]="s.sale" [price]="s.price" [colour]="s.colour" [sizes]="sizes" [colours]="colours" [prices]="prices" (changed)="setParam($event.key, $event.value)" />
+  <div sheet-foot class="sheet-foot">
+    <button type="button" class="btn btn--secondary" (click)="clearFilters()" [disabled]="!activeCount()">Clear</button>
+    <button type="button" class="btn" (click)="filtersOpen.set(false)">Show {{ results().length }}</button>
+  </div>
+</app-sheet>

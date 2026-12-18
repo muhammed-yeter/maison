@@ -1,0 +1,17 @@
+.ship { font-size: var(--fs-14); }
+.ship--done { color: var(--c-ok); }
+.bar { height: 2px; background: var(--c-line); margin: var(--space-3) 0 var(--space-5); }
+.bar span { display: block; height: 100%; background: var(--c-ink); }
+.lines { list-style: none; padding: 0; display: grid; gap: var(--space-5); }
+.line { display: grid; grid-template-columns: 88px 1fr; gap: var(--space-4); }
+.line__img { aspect-ratio: 3 / 4; }
+.line__info { display: grid; gap: var(--space-1); align-content: start; font-size: var(--fs-14); min-width: 0; }
+.line__name { font-weight: 500; }
+.line__info app-line-options { margin-top: var(--space-2); }
+.line__warn { font-size: var(--fs-13); color: var(--c-accent); }
+.state { padding: var(--space-6) 0; color: var(--c-muted); }
+.line__row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); margin-top: var(--space-2); }
+.line__remove { justify-self: start; min-height: var(--tap); color: var(--c-muted); font-size: var(--fs-13); }
+.foot { display: grid; gap: var(--space-3); padding: var(--space-5) var(--gutter); border-top: 1px solid var(--c-line); flex: none; }
+.foot__row { display: flex; justify-content: space-between; font-weight: 500; }
+.foot__note { font-size: var(--fs-13); margin-top: calc(-1 * var(--space-2)); }

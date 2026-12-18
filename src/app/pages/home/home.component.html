@@ -1,0 +1,103 @@
+@if (hero(); as h) {
+<section class="hero" aria-labelledby="hero-title">
+  <img class="hero__img" reveal="settle" [fitToBox]="h.image.fit_to_box" [src]="h.image.src" [alt]="h.image.alt"
+       [width]="h.image.width" [height]="h.image.height" fetchpriority="high" />
+  <div class="hero__copy container">
+    @if (h.eyebrow) { <p class="eyebrow hero__eyebrow" reveal [revealOffset]="120">{{ h.eyebrow }}</p> }
+    <h1 id="hero-title" reveal [revealOffset]="120">{{ h.title }}</h1>
+    @if (h.text) { <p class="hero__lede" reveal [revealOffset]="120">{{ h.text }}</p> }
+    <div class="hero__ctas" reveal [revealOffset]="120">
+      <a [routerLink]="h.link" class="btn btn--light btn--lg">Shop the collection</a>
+      <a routerLink="/shop" [queryParams]="{ sort: 'new' }" class="btn btn--outline-light btn--lg">New in</a>
+    </div>
+  </div>
+</section>
+}
+
+<section class="perks" aria-label="Shopping with us">
+  <ul class="container">
+    <li reveal="fade"><app-icon name="truck" /><span>Free delivery over {{ store().free_shipping_from | money }}</span></li>
+    <li reveal="fade"><app-icon name="return" /><span>{{ store().returns_days }}-day returns</span></li>
+    <li reveal="fade"><app-icon name="lock" /><span>Secure checkout</span></li>
+  </ul>
+</section>
+
+<section class="section container" aria-labelledby="cats-title">
+  <div class="section-head" reveal>
+    <h2 id="cats-title">Shop by category</h2>
+    <a routerLink="/shop" class="link">View all</a>
+  </div>
+  <ul class="cats">
+    @for (c of categories(); track c.id) {
+      <li reveal>
+        <a [routerLink]="['/shop', c.id]" class="cat">
+          <span class="media cat__img"><img [fitToBox]="c.image_fit_to_box" [src]="c.image" alt="" width="460" height="613" loading="lazy" decoding="async" /></span>
+          <span class="cat__name">{{ c.name }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="container" aria-labelledby="new-title">
+  <div class="section-head" reveal>
+    <h2 id="new-title">New in</h2>
+    <a routerLink="/shop" [queryParams]="{ sort: 'new' }" class="link">Shop new in</a>
+  </div>
+  <div class="product-grid">
+    @for (p of newIn(); track p.id) { <app-product-card [product]="p" /> }
+  </div>
+</section>
+
+@if (feature(); as feature) {
+<section class="feature section" aria-labelledby="feature-title">
+  <div class="feature__frame">
+    <img reveal="settle" [fitToBox]="feature.image.fit_to_box" [src]="feature.image.src" [alt]="feature.image.alt" [width]="feature.image.width" [height]="feature.image.height" loading="lazy" decoding="async" />
+    <div class="feature__copy container">
+      @if (feature.eyebrow) { <p class="eyebrow" reveal>{{ feature.eyebrow }}</p> }
+      <h2 id="feature-title" reveal>{{ feature.title }}</h2>
+      @if (feature.text) { <p reveal>{{ feature.text }}</p> }
+      <a [routerLink]="feature.link" class="btn btn--light" reveal>Discover the edit <app-icon name="arrow" /></a>
+    </div>
+  </div>
+</section>
+}
+
+@if (onSale().length) {
+<section class="container" aria-labelledby="sale-title">
+  <div class="section-head" reveal>
+    <h2 id="sale-title">End of season</h2>
+    <a routerLink="/shop" [queryParams]="{ sale: 'true' }" class="link hl">Shop the sale</a>
+  </div>
+  <div class="product-grid">
+    @for (p of onSale(); track p.id) { <app-product-card [product]="p" /> }
+  </div>
+</section>
+}
+
+@if (collections().length) {
+<section class="section container" aria-labelledby="edits-title">
+  <div class="section-head" reveal>
+    <h2 id="edits-title">The edits</h2>
+    <a routerLink="/collections" class="link">All collections</a>
+  </div>
+  <ul class="edits">
+    @for (c of collections(); track c.id) {
+      <li reveal>
+        <a [routerLink]="['/collections', c.id]" class="edit">
+          <span class="media edit__img"><img [fitToBox]="c.hero.fit_to_box" [src]="c.hero.src" [alt]="c.hero.alt" [width]="c.hero.width" [height]="c.hero.height" loading="lazy" decoding="async" /></span>
+          <span class="eyebrow">{{ c.kicker }}</span>
+          <span class="edit__name">{{ c.name }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</section>
+}
+
+<section class="note section--tight container" aria-labelledby="note-title">
+  <p class="script note__sig" reveal>{{ site.signature }}</p>
+  <h2 id="note-title" reveal>Fewer, better pieces.</h2>
+  <p class="muted" reveal>We release small collections a few times a year, cut from fabrics chosen for how they wear in.</p>
+  <a routerLink="/about" class="link" reveal>Read our story</a>
+</section>

@@ -1,0 +1,16 @@
+.auth { display: grid; gap: var(--space-7); padding-bottom: var(--section); }
+.auth__panel { display: grid; gap: var(--space-5); align-content: start; max-width: 480px; }
+.auth__aside { display: grid; gap: var(--space-4); align-content: start; padding: var(--space-6); background: var(--c-surface); }
+.auth__aside h2 { font-size: var(--fs-28); }
+.auth__aside ul { list-style: none; padding: 0; display: grid; gap: var(--space-3); font-size: var(--fs-14); }
+.auth__aside li { display: flex; gap: var(--space-3); align-items: center; }
+.auth__aside li app-icon { --icon-size: 18px; }
+.auth__switch { font-size: var(--fs-14); }
+.auth__note { font-size: var(--fs-13); color: var(--c-muted); }
+.pw { position: relative; }
+.pw .input { padding-right: calc(var(--tap) + var(--space-2)); }
+.pw__toggle { position: absolute; right: 0; top: 0; height: 100%; min-width: var(--tap); padding: 0 var(--space-3);
+  border: 0; background: none; font: 500 var(--fs-13) / 1 var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (min-width: 900px) {
+  .auth { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-9); }
+}

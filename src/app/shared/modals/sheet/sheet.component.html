@@ -1,0 +1,11 @@
+<dialog #dlg class="sheet" [class]="'sheet sheet--' + side()" [attr.aria-label]="label()"
+        (cancel)="$event.preventDefault(); closed.emit()" (click)="onBackdrop($event)">
+  <div class="sheet__panel">
+    <header class="sheet__head">
+      <h2 class="sheet__title">{{ label() }}</h2>
+      <button type="button" class="icon-btn" (click)="closed.emit()" aria-label="Close"><app-icon name="close" /></button>
+    </header>
+    <div class="sheet__body"><ng-content /></div>
+    <ng-content select="[sheet-foot]" />
+  </div>
+</dialog>

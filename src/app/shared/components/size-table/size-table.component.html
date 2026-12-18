@@ -1,0 +1,11 @@
+<div class="table-wrap" tabindex="0" [attr.aria-label]="caption() + ', scrolls sideways on small screens'">
+  <table class="table">
+    <caption class="visually-hidden">{{ caption() }}</caption>
+    <thead><tr>@for (h of table().headers; track $index) { <th scope="col">{{ h }}</th> }</tr></thead>
+    <tbody>
+      @for (row of table().rows; track $index) {
+        <tr>@for (cell of row; track $index) { @if ($first) { <th scope="row">{{ cell }}</th> } @else { <td>{{ cell }}</td> } }</tr>
+      }
+    </tbody>
+  </table>
+</div>

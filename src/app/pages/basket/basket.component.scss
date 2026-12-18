@@ -1,0 +1,31 @@
+.bag { display: grid; gap: var(--space-7); padding-bottom: var(--section); }
+.lines { list-style: none; padding: 0; border-top: 1px solid var(--c-line); }
+.line { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-4); padding-block: var(--space-5); border-bottom: 1px solid var(--c-line); }
+.line__img { aspect-ratio: 3 / 4; }
+.line__info { display: grid; gap: var(--space-1); align-content: start; font-size: var(--fs-14); }
+.line__top { display: flex; justify-content: space-between; gap: var(--space-3); }
+.line__name { font: 500 var(--fs-16) / 1.4 var(--font-body); }
+.line__name a:hover { text-decoration: underline; }
+.line__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin-top: var(--space-3); }
+.line__actions .text-link { min-height: var(--tap); color: var(--c-muted); font-size: var(--fs-13); }
+.line__actions .text-link:hover { color: var(--c-ink); }
+
+.summary { display: grid; gap: var(--space-4); align-content: start; padding: var(--space-5); background: var(--c-surface); }
+.summary dl { display: grid; gap: var(--space-3); font-size: var(--fs-14); }
+.summary dl div { display: flex; justify-content: space-between; gap: var(--space-3); }
+.summary__total { padding-top: var(--space-3); border-top: 1px solid var(--c-line); font-size: var(--fs-16); font-weight: 500; }
+.summary__note { font-size: var(--fs-13); }
+.summary__perks { list-style: none; padding: 0; display: grid; gap: var(--space-2); font-size: var(--fs-13); color: var(--c-muted); }
+.summary__perks li { display: flex; align-items: center; gap: var(--space-2); }
+.summary__perks app-icon { --icon-size: 16px; }
+
+@media (min-width: 600px) {
+  .line { grid-template-columns: 120px minmax(0, 1fr); gap: var(--space-5); }
+}
+@media (min-width: 900px) {
+  .bag { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; }
+  .summary { position: sticky; top: calc(var(--header-h) + var(--space-5)); padding: var(--space-6); }
+}
+.line__info app-line-options { margin-block: var(--space-2); }
+.line__warn { font-size: var(--fs-13); color: var(--c-accent); }
+.cart-state { padding: var(--space-8) 0; color: var(--c-muted); }

@@ -1,0 +1,42 @@
+@if (order(); as o) {
+  <section class="container section conf" aria-labelledby="conf-title">
+    <span class="conf__mark" reveal><app-icon name="check" /></span>
+    <p class="script conf__sig" reveal>Thank you</p>
+    <h1 id="conf-title" reveal>Your order is placed, {{ o.ship_to.first_name }}.</h1>
+    <p class="muted" reveal>Order <strong>{{ o.number }}</strong>.@if (o.user_id) { Updates appear in your inbox. } @else { Keep this number if you need to contact us about it. }</p>
+
+    <div class="conf__box" reveal>
+      <ul class="mini">
+        @for (l of o.lines; track $index) {
+          <li>
+            <span class="media mini__img"><img imgLoad [fitToBox]="l.image_fit_to_box" [src]="l.image" alt="" width="64" height="85" /></span>
+            <span>{{ l.name }}<span class="muted"> · {{ l.colour }} · Size {{ l.size }} · Qty {{ l.quantity }}</span></span>
+            <span class="price">{{ l.line_total | money: o.currency }}</span>
+          </li>
+        }
+      </ul>
+      <dl>
+        <div><dt>Subtotal</dt><dd>{{ o.subtotal | money: o.currency }}</dd></div>
+        @if (o.discount) { <div><dt>Discount{{ o.promo_code ? ' (' + o.promo_code + ')' : '' }}</dt><dd>−{{ o.discount | money: o.currency }}</dd></div> }
+        <div><dt>{{ o.delivery === 'express' ? 'Express' : 'Standard' }} delivery</dt><dd>{{ o.shipping ? (o.shipping | money: o.currency) : 'Free' }}</dd></div>
+        <div class="total"><dt>Total</dt><dd>{{ o.total | money: o.currency }}</dd></div>
+      </dl>
+      <p class="muted">Delivering to {{ o.ship_to.first_name }} {{ o.ship_to.last_name }}, {{ o.ship_to.city }}, {{ o.ship_to.country }}.</p>
+    </div>
+
+    @if (o.user_id) {
+      <div class="conf__ctas" reveal>
+        <a [routerLink]="['/account/orders', o.number]" class="btn">Track this order</a>
+        <a routerLink="/shop" class="btn btn--secondary">Continue shopping</a>
+      </div>
+    } @else {
+      <div class="conf__guest" reveal>
+        <p>Create an account with {{ o.email }} and this order moves into it, so you can follow it later.</p>
+        <div class="conf__ctas">
+          <a routerLink="/auth/sign-up" [queryParams]="{ email: o.email }" class="btn">Create an account</a>
+          <a routerLink="/shop" class="btn btn--secondary">Continue shopping</a>
+        </div>
+      </div>
+    }
+  </section>
+}

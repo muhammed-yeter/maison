@@ -1,0 +1,52 @@
+<app-sheet label="Search" side="top" [open]="search.open()" (closed)="close()">
+  <form role="search" class="sm" (ngSubmit)="submit()">
+    <label for="sm-q" class="visually-hidden">Search the store</label>
+    <input id="sm-q" name="q" type="search" class="input" placeholder="What are you looking for?" autocomplete="off" autofocus
+           enterkeyhint="search" [ngModel]="term()" (ngModelChange)="term.set($event)" aria-describedby="sm-status" />
+    <button type="submit" class="btn">Search</button>
+  </form>
+  <p id="sm-status" class="visually-hidden" role="status">{{ status() }}</p>
+
+  <div class="sm__body">
+    @if (typing()) {
+      @if (results().length) {
+        <ul class="sm__list" aria-label="Matching pieces">
+          @for (p of results().slice(0, max); track p.id) {
+            <li><a [routerLink]="['/product', p.id]" (click)="pick()">
+              <span class="media sm__img"><img imgLoad [fitToBox]="p.images[0].fit_to_box" [src]="p.images[0].src" alt="" width="48" height="64" loading="lazy" /></span>
+              <span class="sm__name">{{ p.name }}<span class="muted">{{ p.colour.name }}</span></span>
+              <span class="price">{{ p.final_price | money }}</span>
+            </a></li>
+          }
+        </ul>
+        <button type="button" class="link sm__all" (click)="submit()">
+          See all {{ results().length }} {{ results().length === 1 ? 'result' : 'results' }}<app-icon name="arrow" />
+        </button>
+      } @else {
+        <p class="sm__none">Nothing matches “{{ term().trim() }}”. Try a colour, a fabric or a category like “knitwear”.</p>
+      }
+    } @else {
+      @if (search.recent().length) {
+        <section class="sm__group" aria-labelledby="sm-recent">
+          <div class="sm__head">
+            <h3 id="sm-recent" class="eyebrow">Recent searches</h3>
+            <button type="button" class="text-link sm__clear" (click)="search.clear()">Clear</button>
+          </div>
+          <ul class="sm__chips">
+            @for (t of search.recent(); track t) {
+              <li><button type="button" class="chip" (click)="term.set(t)">{{ t }}</button></li>
+            }
+          </ul>
+        </section>
+      }
+      <section class="sm__group" aria-labelledby="sm-cats">
+        <h3 id="sm-cats" class="eyebrow">Browse</h3>
+        <ul class="sm__chips">
+          @for (c of categories; track c.id) {
+            <li><a class="chip" [routerLink]="['/shop', c.id]" (click)="pick()">{{ c.name }}</a></li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+</app-sheet>

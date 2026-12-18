@@ -1,0 +1,9 @@
+<div class="qty" role="group" [attr.aria-label]="'Quantity for ' + label()">
+  <button type="button" class="icon-btn" (click)="changed.emit(value() - 1)" [attr.aria-label]="value() === 1 ? 'Remove ' + label() : 'Decrease quantity'">
+    <app-icon name="minus" />
+  </button>
+  <output aria-live="polite">{{ value() }}</output>
+  <button type="button" class="icon-btn" (click)="changed.emit(value() + 1)" [disabled]="value() >= max" aria-label="Increase quantity">
+    <app-icon name="plus" />
+  </button>
+</div>
