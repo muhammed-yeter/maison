@@ -18,7 +18,7 @@ const info = (key: string, title: string) => ({
 });
 
 export const routes: Routes = [
-  { path: '', component: HomeComponent, title: 'Considered clothing for every season' },
+  { path: '', component: HomeComponent },
   { path: 'home', redirectTo: '', pathMatch: 'full' },
 
   { path: 'shop', title: 'Shop all clothing', loadComponent: () => import('./pages/shop/shop.component').then(m => m.ShopComponent) },
