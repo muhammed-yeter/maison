@@ -49,7 +49,7 @@ export const environment = {
   set_notification_read_url: baseurl + '/site/notification/set_read',
   read_all_notifications_url: baseurl + '/site/notification/read_all',
   delete_notification_url: baseurl + '/site/notification/delete',
-  storage_prefix: 'maison2',
+  storage_prefix: 'maison',
   use_mock_api: false,
   sample_images_url: 'https://res.cloudinary.com/fm4fntam/image/upload/maison/',
   mock_fallback: false,
